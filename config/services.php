@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'tmdb' => [
+        'token' => env('TMDB_READ_ACCESS_TOKEN'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
