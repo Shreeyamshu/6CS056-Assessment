@@ -1,12 +1,13 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DiscoveryController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\View\View;
 
-Route::get('/', function (): View {
-    return view(auth()->check() ? 'account' : 'auth.login');
-})->name('home');
+Route::get('/', [DiscoveryController::class, 'index'])->name('home');
+Route::get('/discover', [DiscoveryController::class, 'browse'])->name('discover');
+Route::get('/surprise', [DiscoveryController::class, 'surprise'])->name('surprise');
+Route::get('/movies/{id}', [DiscoveryController::class, 'show'])->name('movies.show');
 
 Route::middleware('guest')->group(function (): void {
     Route::view('/login', 'auth.login')->name('login');

@@ -7,6 +7,7 @@
         <dt>Account type</dt>
         <dd>{{ ucfirst(auth()->user()->role) }}</dd>
     </dl>
+    <p class="mb-3"><a href="{{ route('home') }}">Explore movies →</a></p>
     @can('access-admin')
         <a href="{{ route('admin') }}">Administration →</a>
     @endcan

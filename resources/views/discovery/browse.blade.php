@@ -1,0 +1,30 @@
+<x-cinema title="Discover">
+    <section class="page-width browse">
+        <h1>Discover movies</h1>
+        <form id="filters" action="{{ route('discover') }}" role="search">
+            <label class="searchbox"><x-icon name="search" />
+                <input type="search" id="query" name="q" aria-label="Title or director" placeholder="Search by title or director" maxlength="100" value="{{ $selected['q'] ?? '' }}">
+            </label>
+            @foreach(['mood' => $moods, 'genre' => $genres] as $key => $options)
+                <select name="{{ $key }}" aria-label="{{ ucfirst($key) }}">
+                    <option value="">All {{ $key }}s</option>
+                    @foreach($options as $option)
+                        <option @selected(($selected[$key] ?? '') === $option)>{{ $option }}</option>
+                    @endforeach
+                </select>
+            @endforeach
+            <select name="minutes" aria-label="Maximum runtime">
+                <option value="">Any runtime</option>
+                @foreach($limits as $limit)
+                    <option value="{{ $limit }}" @selected(($selected['minutes'] ?? '') == $limit)>Up to {{ $limit }} min</option>
+                @endforeach
+            </select>
+            <button class="action">Search</button>
+            <a href="{{ route('discover') }}">Reset</a>
+        </form>
+        <p id="filter-status" role="status"></p>
+        <div id="results" aria-live="polite">
+            <x-movie-grid :films="$films" />
+        </div>
+    </section>
+</x-cinema>
