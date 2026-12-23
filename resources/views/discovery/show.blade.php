@@ -1,15 +1,17 @@
 <x-cinema :title="$film['title']">
     <article class="feature details page-width">
-        <img class="still" src="https://images.metahub.space/background/medium/{{ $id }}/img" alt="" fetchpriority="high">
+        <img @class(['still', 'subject-left' => $film['subject_left'] ?? false]) src="https://images.metahub.space/background/medium/{{ $id }}/img" alt="" fetchpriority="high">
         <div class="feature-copy">
-            <p class="eyebrow">Film details</p>
+            <p class="eyebrow">{{ $section === 'movies' ? 'Film' : config('cinema.sections.'.$section) }} details</p>
             <h1 @class(['long' => mb_strlen($film['title']) > 20])>{{ $film['title'] }}</h1>
             <x-film-meta :film="$film" />
             <p class="synopsis">{{ $film['summary'] }}</p>
-            <p class="director">Directed by <strong>{{ $film['director'] }}</strong></p>
+            @isset($film['director'])
+                <p class="director">Directed by <strong>{{ $film['director'] }}</strong></p>
+            @endisset
             <div class="actions">
                 <x-trailer :film="$film" />
-                <a class="action secondary" href="{{ route('discover') }}">Browse films</a>
+                <a class="action secondary" href="{{ route($section) }}">All {{ config('cinema.sections.'.$section) }}</a>
             </div>
         </div>
     </article>

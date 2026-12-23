@@ -1,22 +1,3 @@
-const menu = document.querySelector('.menu');
-if (menu) {
-    const nav = document.getElementById('main-nav');
-    const toggle = (open) => {
-        menu.setAttribute('aria-expanded', String(open));
-        nav.classList.toggle('open', open);
-    };
-    menu.addEventListener('click', () => toggle(!nav.classList.contains('open')));
-    document.addEventListener('click', (event) => {
-        if (!menu.contains(event.target) && !nav.contains(event.target)) toggle(false);
-    });
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && nav.classList.contains('open')) {
-            toggle(false);
-            menu.focus();
-        }
-    });
-}
-
 const carousel = document.querySelector('.spotlight');
 if (carousel) {
     const slides = carousel.querySelectorAll('.feature');
@@ -74,7 +55,7 @@ if (filters) {
             if (value.trim()) url.searchParams.set(name, value.trim());
         }
         results.setAttribute('aria-busy', 'true');
-        status.textContent = 'Finding films…';
+        status.textContent = 'Finding titles…';
         try {
             const response = await fetch(url, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },

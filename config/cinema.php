@@ -2,7 +2,8 @@
 
 // A curated starter selection. IMDb identifiers also resolve artwork on MetaHub.
 return [
-    'spotlight' => ['tt1877830', 'tt15239678', 'tt3783958', 'tt4633694'],
+    'sections' => ['movies' => 'Movies', 'tv-series' => 'TV Series', 'anime' => 'Anime'],
+    'spotlight' => ['tt1877830', 'tt4574334', 'tt14986406', 'tt15239678'],
     'moods' => ['Feel-good', 'Thrilling', 'Romantic', 'Adventurous', 'Thoughtful', 'Intense', 'Epic'],
     'films' => [
         'tt15239678' => [
@@ -36,6 +37,7 @@ return [
             'summary' => 'J. Robert Oppenheimer races to build an atomic bomb at Los Alamos and spends the years that follow confronting the consequences.',
         ],
         'tt5311514' => [
+            'anime' => true,
             'title' => 'Your Name.',
             'year' => 2016,
             'minutes' => 106,
@@ -76,6 +78,7 @@ return [
             'summary' => 'Batman follows a trail of cryptic clues into Gotham’s underworld, where a masked killer is targeting the city’s most powerful figures.',
         ],
         'tt0245429' => [
+            'anime' => true,
             'title' => 'Spirited Away',
             'year' => 2001,
             'minutes' => 125,

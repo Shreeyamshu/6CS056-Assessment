@@ -1,10 +1,16 @@
 <x-cinema title="Discover">
     <section class="page-width browse">
-        <h1>Discover movies</h1>
+        <h1>Discover</h1>
         <form id="filters" action="{{ route('discover') }}" role="search">
             <label class="searchbox"><x-icon name="search" />
                 <input type="search" id="query" name="q" aria-label="Title or director" placeholder="Search by title or director" maxlength="100" value="{{ $selected['q'] ?? '' }}">
             </label>
+            <select name="type" aria-label="Type">
+                <option value="">All types</option>
+                @foreach($sections as $key => $label)
+                    <option value="{{ $key }}" @selected(($selected['type'] ?? '') === $key)>{{ $label }}</option>
+                @endforeach
+            </select>
             @foreach(['mood' => $moods, 'genre' => $genres] as $key => $options)
                 <select name="{{ $key }}" aria-label="{{ ucfirst($key) }}">
                     <option value="">All {{ $key }}s</option>
@@ -13,7 +19,7 @@
                     @endforeach
                 </select>
             @endforeach
-            <select name="minutes" aria-label="Maximum runtime">
+            <select name="minutes" aria-label="Maximum runtime per movie or episode">
                 <option value="">Any runtime</option>
                 @foreach($limits as $limit)
                     <option value="{{ $limit }}" @selected(($selected['minutes'] ?? '') == $limit)>Up to {{ $limit }} min</option>

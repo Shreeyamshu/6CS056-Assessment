@@ -9,20 +9,25 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="cinema">
-    <a class="skip" href="#main">Skip to films</a>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="mast page-width">
         <x-brand />
         <nav aria-label="Main" id="main-nav">
             <a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Home</a>
+            @foreach(config('cinema.sections') as $key => $label)
+                <a href="{{ route($key) }}" @if(request()->route('section') === $key) aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
             <a href="{{ route('discover') }}" @if(request()->routeIs('discover')) aria-current="page" @endif>Discover</a>
-            <a href="{{ route('surprise') }}"><x-icon name="shuffle" />Surprise me</a>
         </nav>
+        <a class="shuffle" href="{{ route('surprise', ['type' => request()->route('section')]) }}" aria-label="Surprise me" title="Surprise me">
+            <x-icon name="shuffle" /><span>Surprise me</span>
+        </a>
         @unless(request()->routeIs('discover'))
             <form class="quick-search searchbox" role="search" action="{{ route('discover') }}">
-                <button aria-label="Search movies"><x-icon name="search" /></button>
-                <input type="search" name="q" placeholder="Search movies" aria-label="Search movies" maxlength="100">
+                <button aria-label="Search titles"><x-icon name="search" /></button>
+                <input type="search" name="q" placeholder="Search titles" aria-label="Search titles" maxlength="100">
             </form>
-            <a class="compact-search" href="{{ route('discover') }}#query" aria-label="Search movies"><x-icon name="search" /></a>
+            <a class="compact-search" href="{{ route('discover') }}#query" aria-label="Search titles"><x-icon name="search" /></a>
         @endunless
         <div class="user-actions">
             @auth
@@ -30,13 +35,12 @@
             @else
                 <a class="sign-link" href="{{ route('login') }}">Sign in</a>
             @endauth
-            <button class="menu" aria-expanded="false" aria-controls="main-nav" aria-label="Navigation"><x-icon name="menu" /></button>
         </div>
     </header>
     <main id="main">{{ $slot }}</main>
     <footer class="page-width">
         <x-brand />
-        <p>Film artwork from <a href="https://images.metahub.space/">MetaHub</a> · Film data from <a href="https://www.strem.io/">Cinemeta</a></p>
+        <p>Artwork from <a href="https://images.metahub.space/">MetaHub</a> · Data from <a href="https://www.strem.io/">Cinemeta</a></p>
     </footer>
     <dialog id="trailer" aria-labelledby="trailer-title">
         <div class="player-bar">

@@ -7,7 +7,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [DiscoveryController::class, 'index'])->name('home');
 Route::get('/discover', [DiscoveryController::class, 'browse'])->name('discover');
 Route::get('/surprise', [DiscoveryController::class, 'surprise'])->name('surprise');
-Route::get('/movies/{id}', [DiscoveryController::class, 'show'])->name('movies.show');
+
+foreach (array_keys(config('cinema.sections')) as $section) {
+    Route::get('/'.$section, [DiscoveryController::class, 'index'])->defaults('section', $section)->name($section);
+    Route::get('/'.$section.'/{id}', [DiscoveryController::class, 'show'])->defaults('section', $section)->name($section.'.show');
+}
 
 Route::middleware('guest')->group(function (): void {
     Route::view('/login', 'auth.login')->name('login');

@@ -58,7 +58,7 @@ class DiscoveryTest extends TestCase
         $query = '<script>alert(1)</script>';
 
         $this->get(route('discover', ['q' => $query]))->assertOk()
-            ->assertSee('No films match')->assertSee('Show all films')
+            ->assertSee('No titles match')->assertSee('Show all titles')
             ->assertSee($query)->assertDontSee($query, false);
     }
 
