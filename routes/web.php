@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DiscoveryController::class, 'index'])->name('home');
 Route::get('/discover', [DiscoveryController::class, 'browse'])->name('discover');
+Route::get('/catalogue/{section}', [DiscoveryController::class, 'live'])
+    ->whereIn('section', array_keys(config('cinema.sections')))->middleware('throttle:90,1')->name('catalogue');
 Route::get('/surprise', [DiscoveryController::class, 'surprise'])->name('surprise');
 
 foreach (array_keys(config('cinema.sections')) as $section) {

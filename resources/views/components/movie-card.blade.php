@@ -1,15 +1,19 @@
 @props(['film', 'id'])
 <a class="movie" href="{{ route($film['section'].'.show', $id) }}">
     <div class="cover">
-        <img src="https://images.metahub.space/poster/medium/{{ $id }}/img" width="320" height="480" alt="" loading="lazy">
+        @if(! isset($film['source']) || $film['poster'])
+            <img src="{{ $film['poster'] ?? 'https://images.metahub.space/poster/medium/'.$id.'/img' }}" width="320" height="480" alt="" loading="lazy">
+        @else
+            <span>Poster unavailable</span>
+        @endif
     </div>
     <h3>{{ $film['title'] }}</h3>
     <p>
-        {{ $film['year'] }} <span>·</span>
-        @if(request()->routeIs('discover') || (request()->route('section') === 'anime' && $film['section'] === 'movies'))
-            {{ $film['section'] === 'movies' ? 'Movie' : config('cinema.sections.'.$film['section']) }}
+        @if($film['year']){{ $film['year'] }} <span>·</span>@endif
+        @if(request()->routeIs('discover', 'catalogue') || (request()->route('section') === 'anime' && $film['section'] === 'movies'))
+            {{ ($film['movie'] ?? ($film['section'] === 'movies')) ? 'Movie' : config('cinema.sections.'.$film['section']) }}
         @else
-            {{ $film['genres'][0] }}
+            {{ $film['genres'][0] ?? '' }}
         @endif
     </p>
 </a>

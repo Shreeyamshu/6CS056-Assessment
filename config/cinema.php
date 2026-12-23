@@ -2,6 +2,10 @@
 
 // A curated starter selection. IMDb identifiers also resolve artwork on MetaHub.
 return [
+    'regions' => [
+        'GB' => 'United Kingdom', 'NP' => 'Nepal', 'US' => 'United States',
+        'IN' => 'India', 'CA' => 'Canada', 'AU' => 'Australia',
+    ],
     'sections' => ['movies' => 'Movies', 'tv-series' => 'TV Series', 'anime' => 'Anime'],
     'spotlight' => ['tt1877830', 'tt4574334', 'tt14986406', 'tt15239678'],
     'moods' => ['Feel-good', 'Thrilling', 'Romantic', 'Adventurous', 'Thoughtful', 'Intense', 'Epic'],

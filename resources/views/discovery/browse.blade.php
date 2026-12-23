@@ -28,9 +28,10 @@
             <button class="action">Search</button>
             <a href="{{ route('discover') }}">Reset</a>
         </form>
+        <p class="filter-hint">Search live catalogues by title. Mood, genre and runtime filters narrow your search to CineMatch picks.</p>
         <p id="filter-status" role="status"></p>
         <div id="results" aria-live="polite">
-            <x-movie-grid :films="$films" />
+            <x-movie-grid :films="$films" :live-sections="$liveSections" :selected="$selected" />
         </div>
     </section>
 </x-cinema>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\LiveCatalogue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -10,6 +11,8 @@ use Illuminate\View\View;
 
 class DiscoveryController extends Controller
 {
+    public function __construct(private LiveCatalogue $liveCatalogue) {}
+
     /**
      * @return Collection<string, array{section: string, title: string, minutes: int, year: int, genres: list<string>, moods: list<string>, trailer: string, summary: string, director?: string, anime?: bool, subject_left?: bool}>
      */
@@ -44,6 +47,7 @@ class DiscoveryController extends Controller
 
         return view('discovery.index', [
             'section' => $section, 'sections' => $sections, 'rows' => $rows,
+            'live' => $section === 'anime' || $this->liveCatalogue->hasTmdb(),
             'spotlight' => $spotlight, 'moods' => config('cinema.moods'),
         ]);
     }
@@ -74,28 +78,57 @@ class DiscoveryController extends Controller
                 && (! isset($selected['minutes']) || $film['minutes'] <= $selected['minutes']);
         });
 
+        $liveSections = [];
+        if (mb_strlen($selected['q'] ?? '') >= 2 && ! isset($selected['genre']) && ! isset($selected['minutes']) && ! isset($selected['mood'])) {
+            $liveSections = isset($selected['type']) ? [$selected['type']] : array_keys($sections);
+        }
+
         if ($request->ajax()) {
-            return view('components.movie-grid', ['films' => $matches]);
+            return view('components.movie-grid', ['films' => $matches, 'liveSections' => $liveSections, 'selected' => $selected]);
         }
 
         return view('discovery.browse', [
             'films' => $matches, 'moods' => $moods, 'genres' => $genres,
-            'limits' => $limits, 'selected' => $selected, 'sections' => $sections,
+            'limits' => $limits, 'selected' => $selected, 'sections' => $sections, 'liveSections' => $liveSections,
         ]);
     }
 
-    public function show(string $id, string $section): View
+    public function live(Request $request, string $section): View
     {
-        $films = $this->catalogue($section);
-        $film = $films->get($id);
-        abort_unless($film && $film['section'] === $section, 404);
+        $filters = validator($request->query(), [
+            'q' => ['nullable', 'string', 'min:2', 'max:100'],
+            'page' => ['nullable', 'integer', 'between:1,500'],
+        ]);
+        abort_if($filters->fails(), 422);
+        $query = $filters->validated();
+        $page = (int) ($query['page'] ?? 1);
+        $search = $query['q'] ?? '';
+        $results = $this->liveCatalogue->listings($section, $search, $page);
 
-        $related = $films->except($id)
+        return view('components.live-titles', compact('section', 'results', 'page', 'search'));
+    }
+
+    public function show(Request $request, string $id, string $section): View|RedirectResponse
+    {
+        $region = $request->query('region', 'GB');
+        abort_unless(is_string($region) && in_array($region, array_keys(config('cinema.regions')), true), 422);
+
+        $films = $this->catalogue($section);
+        if (str_starts_with($id, 'tt')) {
+            $film = $films->get($id);
+            abort_unless($film && $film['section'] === $section, 404);
+        } else {
+            $film = $this->liveCatalogue->details($section, $id);
+            if (! $film) {
+                return redirect()->route($section)->with('catalogue_error', 'This title is temporarily unavailable. Please try again later.');
+            }
+        }
+        $related = $films->except($id)->where('title', '!=', $film['title'])
             ->sortByDesc(fn (array $other): int => count(array_intersect($film['genres'], $other['genres']))
-                + count(array_intersect($film['moods'], $other['moods'])))
+                + count(array_intersect($film['moods'] ?? [], $other['moods'])))
             ->take(6);
 
-        return view('discovery.show', compact('id', 'film', 'related', 'section'));
+        return view('discovery.show', compact('id', 'film', 'related', 'section', 'region'));
     }
 
     public function surprise(Request $request): RedirectResponse

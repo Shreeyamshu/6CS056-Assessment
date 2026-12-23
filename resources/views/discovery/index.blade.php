@@ -35,10 +35,18 @@
             </div>
         </section>
     @endunless
+    @if(session('catalogue_error'))
+        <p class="page-width quantity" role="alert">{{ session('catalogue_error') }}</p>
+    @endif
+    @if($section && $live)
+        <section class="page-width picks" data-live="{{ route('catalogue', $section) }}" aria-live="polite">
+            <p class="quantity">Loading trending titles…</p>
+        </section>
+    @endif
     @foreach($rows as $key => $picks)
         <section class="page-width picks">
             <div class="row-heading">
-                <h2>{{ $section ? 'All '.$sections[$key] : $sections[$key] }}</h2>
+                <h2>{{ $section ? 'Handpicked '.$sections[$key] : $sections[$key] }}</h2>
                 @if($section)
                     <a href="{{ route('discover', ['type' => $key]) }}">Filter <x-icon name="next" /></a>
                 @else

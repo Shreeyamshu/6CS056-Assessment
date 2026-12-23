@@ -292,3 +292,22 @@
 @media (prefers-reduced-motion: reduce) {
     .cover img { transition: none; }
 }
+
+.filter-hint { color: #b5b4bd; font-size: 14px; margin: -18px 0 25px; }
+.cover span { display: grid; height: 100%; place-items: center; font-size: 14px; color: #dbdbe0; }
+[data-live] { scroll-margin-top: 24px; }
+[data-live][aria-busy=true] { opacity: .6; pointer-events: none; }
+[data-live] .row-heading { margin-bottom: 18px; }
+[data-live] button[data-page]:not(.action), .availability a, .quantity a { color: #ff718a; text-decoration: underline; }
+.live-pages, .availability form { display: flex; align-items: center; gap: 14px; }
+.live-pages { justify-content: center; margin-block: 24px; }
+.live-pages button:disabled { opacity: .45; cursor: default; }
+.availability .row-heading { flex-wrap: wrap; gap: 12px; }
+.availability select { background: #141417; border: 1px solid #ffffff38; border-radius: 8px; padding: 11px; }
+.availability p { margin-top: 12px; }
+.credits img { display: inline; margin-right: 8px; }
+.credits p + p { margin-top: 8px; }
+.details .synopsis { white-space: pre-line; }
+.details .feature-copy, .movie h3, .film-meta span { overflow-wrap: anywhere; }
+.film-meta span { min-width: 0; }
+.film-meta span + span::before { flex-shrink: 0; }

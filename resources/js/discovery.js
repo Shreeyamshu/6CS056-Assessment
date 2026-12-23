@@ -40,6 +40,48 @@ if (trailer?.showModal) {
     trailer.addEventListener('close', () => player.replaceChildren());
 }
 
+async function loadCatalogue(panel, page = 1, signal) {
+    const url = new URL(panel.dataset.live);
+    url.searchParams.set('page', page);
+    panel.setAttribute('aria-busy', 'true');
+    try {
+        const response = await fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal,
+        });
+        if (!response.ok) throw new Error('Catalogue unavailable');
+        const markup = await response.text();
+        if (signal?.aborted || !panel.isConnected) return;
+        panel.innerHTML = markup;
+    } catch (error) {
+        if (signal?.aborted) return;
+        const retry = document.createElement('button');
+        retry.dataset.page = page;
+        retry.textContent = 'Try again';
+        panel.replaceChildren('Unable to load live titles. ', retry);
+    } finally {
+        panel.removeAttribute('aria-busy');
+    }
+}
+
+function loadCatalogues(root, signal) {
+    root.querySelectorAll('[data-live]').forEach(panel => loadCatalogue(panel, 1, signal));
+}
+
+let catalogueRequest = new AbortController();
+loadCatalogues(document, catalogueRequest.signal);
+
+document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-page]');
+    const panel = button?.closest('[data-live]');
+    if (!panel || panel.hasAttribute('aria-busy')) return;
+    await loadCatalogue(panel, button.dataset.page, catalogueRequest.signal);
+    if (panel.isConnected) {
+        panel.scrollIntoView({ block: 'start' });
+        panel.querySelector('a, button')?.focus({ preventScroll: true });
+    }
+});
+
 const filters = document.getElementById('filters');
 if (filters) {
     const results = document.getElementById('results');
@@ -65,6 +107,8 @@ if (filters) {
             const html = await response.text();
             if (request.signal.aborted) return;
             results.innerHTML = html;
+            catalogueRequest = new AbortController();
+            loadCatalogues(results, catalogueRequest.signal);
             history.replaceState(null, '', url);
             status.textContent = '';
         } catch (error) {
@@ -77,6 +121,7 @@ if (filters) {
     function schedule(delay) {
         clearTimeout(timer);
         currentRequest?.abort();
+        catalogueRequest.abort();
         timer = setTimeout(refreshResults, delay);
     }
 
@@ -84,11 +129,15 @@ if (filters) {
         event.preventDefault();
         schedule(0);
     });
-    filters.addEventListener('input', event => schedule(event.target.type === 'search' ? 250 : 0));
+    filters.addEventListener('input', event => schedule(event.target.type === 'search' ? 450 : 0));
 }
 
+document.addEventListener('error', event => {
+    if (event.target instanceof HTMLImageElement && event.target.closest('.cinema')) {
+        event.target.hidden = true;
+    }
+}, true);
+
 document.querySelectorAll('.cinema img').forEach(image => {
-    const fallback = () => { image.hidden = true; };
-    image.addEventListener('error', fallback);
-    if (image.complete && !image.naturalWidth) fallback();
+    if (image.complete && !image.naturalWidth) image.hidden = true;
 });

@@ -1,3 +1,11 @@
+@foreach($liveSections as $key)
+    <section class="picks" data-live="{{ route('catalogue', ['section' => $key, 'q' => $selected['q']]) }}">
+        <p class="quantity">Searching {{ config('cinema.sections.'.$key) }}…</p>
+    </section>
+@endforeach
+@if($liveSections && count($films))
+    <h2 class="picks">CineMatch picks</h2>
+@endif
 @php
     $filmCount = $films->where('section', 'movies')->count();
     $seriesCount = $films->count() - $filmCount;
@@ -13,6 +21,8 @@
             <x-movie-card :id="$id" :film="$film" />
         @endforeach
     </div>
+@elseif($liveSections)
+    <p class="quantity picks">No titles match in CineMatch picks. <a href="{{ route('discover') }}">Show all titles</a></p>
 @else
     <div class="empty">
         <h2>No titles match your search</h2>

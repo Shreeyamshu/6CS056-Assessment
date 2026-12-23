@@ -24,10 +24,13 @@
         </a>
         @unless(request()->routeIs('discover'))
             <form class="quick-search searchbox" role="search" action="{{ route('discover') }}">
+                @if(request()->route('section'))
+                    <input type="hidden" name="type" value="{{ request()->route('section') }}">
+                @endif
                 <button aria-label="Search titles"><x-icon name="search" /></button>
-                <input type="search" name="q" placeholder="Search titles" aria-label="Search titles" maxlength="100">
+                <input type="search" name="q" placeholder="Search {{ config('cinema.sections.'.request()->route('section'), 'titles') }}" aria-label="Search titles" maxlength="100">
             </form>
-            <a class="compact-search" href="{{ route('discover') }}#query" aria-label="Search titles"><x-icon name="search" /></a>
+            <a class="compact-search" href="{{ route('discover', ['type' => request()->route('section')]) }}#query" aria-label="Search titles"><x-icon name="search" /></a>
         @endunless
         <div class="user-actions">
             @auth
@@ -40,7 +43,13 @@
     <main id="main">{{ $slot }}</main>
     <footer class="page-width">
         <x-brand />
-        <p>Artwork from <a href="https://images.metahub.space/">MetaHub</a> · Data from <a href="https://www.strem.io/">Cinemeta</a></p>
+        <div class="credits" aria-label="Credits">
+            <p>Artwork from <a href="https://images.metahub.space/">MetaHub</a> · Data from <a href="https://www.strem.io/">Cinemeta</a> and <a href="https://anilist.co/">AniList</a></p>
+            @if(filled(config('services.tmdb.token')))
+                <p><a href="https://www.themoviedb.org/"><img width="80" alt="TMDB" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg"></a>
+                    This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+            @endif
+        </div>
     </footer>
     <dialog id="trailer" aria-labelledby="trailer-title">
         <div class="player-bar">
