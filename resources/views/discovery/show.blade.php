@@ -3,7 +3,7 @@
         <img class="still" src="https://images.metahub.space/background/medium/{{ $id }}/img" alt="" fetchpriority="high">
         <div class="feature-copy">
             <p class="eyebrow">Film details</p>
-            <h1>{{ $film['title'] }}</h1>
+            <h1 @class(['long' => mb_strlen($film['title']) > 20])>{{ $film['title'] }}</h1>
             <x-film-meta :film="$film" />
             <p class="synopsis">{{ $film['summary'] }}</p>
             <p class="director">Directed by <strong>{{ $film['director'] }}</strong></p>

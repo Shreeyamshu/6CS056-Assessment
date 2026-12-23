@@ -1,3 +1,5 @@
+import './discovery.js';
+
 document.querySelectorAll('.reveal').forEach((button) => {
     const input = document.getElementById(button.getAttribute('aria-controls'));
     const label = input.labels[0].textContent.toLowerCase();
