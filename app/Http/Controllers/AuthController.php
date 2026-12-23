@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    private const BCRYPT_MAX_BYTES = 72;
+
     public function register(Request $request): RedirectResponse
     {
         if (is_string($request->input('email'))) {
@@ -20,7 +23,14 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
+            'password' => [
+                'bail', 'required', 'string', 'min:8', 'confirmed',
+                function (string $attribute, string $value, Closure $fail): void {
+                    if (strlen($value) > self::BCRYPT_MAX_BYTES) {
+                        $fail('Use a shorter password. The limit is 72 bytes, and some characters take more than one byte.');
+                    }
+                },
+            ],
         ]);
 
         Auth::login(User::create($data));
@@ -44,7 +54,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if (! Auth::attempt($credentials)) {
+        if (strlen($credentials['password']) > self::BCRYPT_MAX_BYTES || ! Auth::attempt($credentials)) {
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages([

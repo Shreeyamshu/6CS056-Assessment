@@ -78,6 +78,30 @@ class AuthenticationTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_passwords_longer_than_the_bcrypt_byte_limit_are_rejected_at_registration(): void
+    {
+        $password = str_repeat("\u{1F3AC}", 19);
+
+        $this->post(route('register.store'), [
+            'name' => 'Alex', 'email' => 'alex@example.test',
+            'password' => $password, 'password_confirmation' => $password,
+        ])->assertSessionHasErrors(['password' => 'Use a shorter password. The limit is 72 bytes, and some characters take more than one byte.']);
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_sign_in_does_not_ignore_extra_bytes_after_a_valid_password(): void
+    {
+        $password = str_repeat("\u{1F3AC}", 18);
+        $member = User::factory()->create(['password' => $password]);
+
+        $this->post(route('login.store'), ['email' => $member->email, 'password' => $password.'extra'])
+            ->assertSessionHasErrors(['email' => 'The email or password is incorrect.']);
+
+        $this->assertGuest();
+    }
+
     public function test_members_can_sign_in_with_their_password(): void
     {
         $member = User::factory()->create(['password' => 'Cinema!789']);
