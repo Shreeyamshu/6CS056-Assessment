@@ -18,7 +18,8 @@
 }
 
 .poster {
-    background: #171524 url('../orbit.svg') center / cover;
+    background: linear-gradient(transparent 61%, rgb(13 10 9 / 78%) 87%),
+        #1a1411 url('../ichigo.webp') right 36% / cover;
     color: #fff8ef;
     display: flex;
     flex-direction: column;
@@ -32,23 +33,29 @@
     align-items: center;
     gap: 7px;
     width: fit-content;
+    background: #171411;
+    color: white;
+    padding: 3px 19px 3px 10px;
+    clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
     font-weight: 700;
     font-size: 28px;
     letter-spacing: -.055em;
 }
 
 .poster p {
-    font-size: clamp(45px, 5vw, 94px);
-    font-weight: 600;
+    font-size: clamp(36px, 4.4vw, 9svh);
+    font-weight: 700;
+    font-style: italic;
+    text-transform: uppercase;
     line-height: .98;
-    letter-spacing: -.055em;
-    text-shadow: 0 3px 24px #10101b;
+    letter-spacing: -.035em;
+    word-spacing: .08em;
+    transform: scaleX(.88);
+    transform-origin: left;
 }
 
 .poster em {
-    font: italic 1.06em/1.05 Georgia, serif;
-    letter-spacing: -.045em;
-    color: #ffbb8e;
+    color: #ff702e;
 }
 
 .panel {
@@ -102,9 +109,13 @@
 
 @media (max-width: 760px) {
     .entry { display: block; }
-    .poster { height: clamp(116px, 23svh, 200px); padding: 22px 6%; background-position: center 44%; background-image: linear-gradient(145deg, #171524b3, transparent 56%), url('../orbit.svg'); }
+    .poster {
+        height: clamp(130px, 23svh, 200px);
+        padding: 18px 5%;
+        background: #f66119 url('../ichigo.webp') right 36% / cover;
+    }
     .poster p { display: none; }
-    .brand { font-size: 23px; text-shadow: 0 1px 12px #121327; }
+    .brand { font-size: 23px; }
     .brand svg { width: 30px; }
     .panel { padding: 36px 6% 48px; }
     .intro { margin: 8px 0 22px; }
