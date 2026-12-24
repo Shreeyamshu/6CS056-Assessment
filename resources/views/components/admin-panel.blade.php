@@ -4,7 +4,6 @@
         <p class="eyebrow">CineMatch</p>
         <div class="row-heading">
             <h1>{{ $title }}</h1>
-            <a href="{{ route('account') }}">My account <x-icon name="next" /></a>
         </div>
         <nav class="admin-nav" aria-label="Administration">
             @foreach(['admin' => 'Overview', 'admin.moods.index' => 'Moods', 'admin.spotlight.edit' => 'Spotlight', 'admin.members.index' => 'Members', 'admin.reviews.index' => 'Reviews'] as $key => $label)
