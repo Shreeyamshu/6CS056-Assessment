@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Catalogue;
 use App\Http\LiveCatalogue;
+use App\Models\Mood;
 use App\Models\Movie;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,14 +33,15 @@ class DiscoveryController extends Controller
         return view('discovery.index', [
             'section' => $section, 'sections' => $sections, 'rows' => $rows,
             'live' => $section === 'anime' || $this->liveCatalogue->hasTmdb(),
-            'spotlight' => $spotlight, 'moods' => config('cinema.moods'),
+            'spotlight' => $spotlight, 'moods' => $section ? [] : Mood::where('active', true)->orderBy('id')->get(),
         ]);
     }
 
     public function browse(Request $request): View
     {
         $genres = $this->catalogue->handpicked()->pluck('genres')->flatten()->unique()->sort()->values();
-        $moods = config('cinema.moods');
+        $rules = Mood::where('active', true)->with('genres')->orderBy('id')->get()->keyBy('name');
+        $moods = $rules->pluck('name');
         $sections = config('cinema.sections');
         $limits = [25, 30, 45, 60, 100, 120, 150, 180];
 
@@ -53,11 +55,12 @@ class DiscoveryController extends Controller
         abort_if($filters->fails(), 422, 'Please check your search filters.');
 
         $selected = $filters->validated();
-        $matches = $this->catalogue->handpicked($selected['type'] ?? null)->filter(function (array $film) use ($selected): bool {
+        $rule = $rules->get($selected['mood'] ?? '');
+        $matches = $this->catalogue->handpicked($selected['type'] ?? null)->filter(function (array $film) use ($selected, $rule): bool {
             $search = $selected['q'] ?? '';
 
             return ($search === '' || mb_stripos($film['title'].' '.($film['director'] ?? ''), $search) !== false)
-                && (! isset($selected['mood']) || in_array($selected['mood'], $film['moods'], true))
+                && (! $rule || $rule->matches($film))
                 && (! isset($selected['genre']) || in_array($selected['genre'], $film['genres'], true))
                 && (! isset($selected['minutes']) || $film['minutes'] <= $selected['minutes']);
         });

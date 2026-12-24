@@ -25,16 +25,18 @@
             <button data-step="1" aria-label="Next title"><x-icon name="next" /></button>
         </div>
     </section>
-    @unless($section)
+    @if(! $section && $moods->isNotEmpty())
         <section class="page-width mood-section">
             <h2>What’s your mood?</h2>
             <div class="moods">
                 @foreach ($moods as $mood)
-                    <a href="{{ route('discover', ['mood' => $mood]) }}"><x-icon :name="$mood" />{{ $mood }}</a>
+                    <a href="{{ route('discover', ['mood' => $mood->name]) }}" title="{{ $mood->description ?? $mood->name }}">
+                        <x-icon :name="$mood->original_tag ?? 'star'" />{{ $mood->name }}
+                    </a>
                 @endforeach
             </div>
         </section>
-    @endunless
+    @endif
     @if(session('catalogue_error'))
         <p class="page-width quantity" role="alert">{{ session('catalogue_error') }}</p>
     @endif
