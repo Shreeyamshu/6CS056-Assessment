@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DiscoveryController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,8 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
+    Route::post('/reviews/{section}/{id}', [ReviewController::class, 'store'])
+        ->whereIn('section', array_keys(config('cinema.sections')))->middleware('throttle:30,1')->name('reviews.store');
     Route::get('/watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
     Route::prefix('watchlist/{section}/{id}')->where(['section' => implode('|', array_keys(config('cinema.sections')))])
         ->controller(WatchlistController::class)->group(function (): void {
