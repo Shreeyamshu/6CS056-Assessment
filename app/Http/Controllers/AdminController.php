@@ -12,8 +12,6 @@ class AdminController extends Controller
 {
     public function __invoke(Catalogue $catalogue): View
     {
-        $titles = $catalogue->handpicked();
-
         return view('admin', [
             'stats' => [
                 'Accounts' => User::count(),
@@ -21,7 +19,7 @@ class AdminController extends Controller
                 'Ratings' => Review::count(),
                 'Written reviews' => Review::whereNotNull('body')->count(),
             ],
-            'spotlight' => collect(config('cinema.spotlight'))->mapWithKeys(fn (string $id): array => [$id => $titles[$id]]),
+            'spotlight' => $catalogue->spotlight(),
             'latest' => Review::with(['movie', 'user:id,name'])->latest('id')->limit(5)->get(),
         ]);
     }

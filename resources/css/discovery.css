@@ -450,3 +450,6 @@
 .genre-options label:has(:checked) { background: #481323; border-color: #da3553; }
 .management .admin-tools > a:not(.action) { color: #ff758b; }
 .moods a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.spotlight-slot { min-width: 0; }
+.spotlight-slot .cover { display: block; margin-bottom: 12px; }
+.spotlight-slot select { text-overflow: ellipsis; }

@@ -223,3 +223,14 @@ if (watchStatus) {
         });
     });
 }
+
+document.querySelectorAll('.spotlight-slot').forEach(slot => {
+    const select = slot.querySelector('select');
+    const poster = slot.querySelector('img');
+    function previewSelection() {
+        poster.hidden = false;
+        poster.src = 'https://images.metahub.space/poster/medium/' + select.value + '/img';
+    }
+    select.addEventListener('change', previewSelection);
+    previewSelection();
+});

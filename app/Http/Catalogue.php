@@ -3,10 +3,23 @@
 namespace App\Http;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class Catalogue
 {
     public function __construct(private LiveCatalogue $liveCatalogue) {}
+
+    /** @return Collection<string, array<string, mixed>> */
+    public function spotlight(): Collection
+    {
+        $titles = $this->handpicked();
+        $slots = DB::table('spotlight_slots')->join('movies', 'movies.id', '=', 'spotlight_slots.movie_id')
+            ->orderBy('position')->pluck('movies.catalogue_id');
+
+        return $slots->concat(config('cinema.spotlight'))->unique()
+            ->filter(fn (string $id): bool => $titles->has($id))->take(4)
+            ->mapWithKeys(fn (string $id): array => [$id => $titles[$id]]);
+    }
 
     /**
      * @return Collection<string, array{section: string, title: string, minutes: int, year: int, genres: list<string>, moods: list<string>, trailer: string, summary: string, director?: string, anime?: bool, subject_left?: bool, tmdb_id?: int, anilist_id?: int}>

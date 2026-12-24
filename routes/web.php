@@ -6,6 +6,7 @@ use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\MoodController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewModerationController;
+use App\Http\Controllers\SpotlightController;
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,8 @@ Route::middleware('auth')->group(function (): void {
         });
     Route::view('/account', 'account')->name('account');
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function (): void {
+        Route::get('/spotlight', [SpotlightController::class, 'edit'])->name('spotlight.edit');
+        Route::put('/spotlight', [SpotlightController::class, 'update'])->name('spotlight.update');
         Route::resource('moods', MoodController::class)->except('show');
     });
     Route::get('/admin/reviews', [ReviewModerationController::class, 'index'])->can('access-admin')->name('admin.reviews.index');

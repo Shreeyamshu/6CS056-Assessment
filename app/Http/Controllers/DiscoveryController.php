@@ -26,8 +26,7 @@ class DiscoveryController extends Controller
         if ($section) {
             $spotlight = $rows[$section]->take(4);
         } else {
-            $titles = $this->catalogue->handpicked();
-            $spotlight = collect(config('cinema.spotlight'))->mapWithKeys(fn (string $id): array => [$id => $titles[$id]]);
+            $spotlight = $this->catalogue->spotlight();
         }
 
         return view('discovery.index', [

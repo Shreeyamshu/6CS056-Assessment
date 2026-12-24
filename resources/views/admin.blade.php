@@ -8,7 +8,7 @@
         <section>
             <div class="row-heading">
                 <h2>Homepage spotlight</h2>
-                <a href="{{ route('home') }}">View home <x-icon name="next" /></a>
+                <a href="{{ route('admin.spotlight.edit') }}">Edit <x-icon name="next" /></a>
             </div>
             <div class="admin-posters">
                 @foreach($spotlight as $id => $film)
