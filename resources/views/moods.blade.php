@@ -3,6 +3,23 @@
         <p class="quantity">Choose which handpicked titles appear when someone selects a mood.</p>
         <a href="{{ route('admin.moods.create') }}">+ New mood</a>
     </div>
+    <details class="mb-6" @if($errors->any()) open @endif>
+        <summary class="cursor-pointer">Manage genre filters</summary>
+        <form class="admin-editor mt-4" method="post" action="{{ route('admin.genres.update') }}">
+            @csrf
+            @method('PUT')
+            <fieldset>
+                <legend>Genres shown in Discover</legend>
+                <p class="quantity">Hiding a filter keeps its titles and mood matches available.</p>
+                <div class="genre-options">
+                    @foreach($genres as $genre)
+                        <label><input type="checkbox" name="visible[]" value="{{ $genre->id }}" @checked($genre->visible)> {{ $genre->name }}</label>
+                    @endforeach
+                </div>
+            </fieldset>
+            <div><button class="action">Save filters</button></div>
+        </form>
+    </details>
     @forelse($moods as $mood)
         <div class="admin-row">
             <div>

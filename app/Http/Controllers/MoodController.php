@@ -14,7 +14,10 @@ class MoodController extends Controller
 {
     public function index(): View
     {
-        return view('moods', ['moods' => Mood::with('genres')->orderBy('id')->get()]);
+        return view('moods', [
+            'moods' => Mood::with('genres')->orderBy('id')->get(),
+            'genres' => Genre::orderBy('name')->get(),
+        ]);
     }
 
     public function create(): View

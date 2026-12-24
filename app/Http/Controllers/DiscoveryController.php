@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Catalogue;
 use App\Http\LiveCatalogue;
+use App\Models\Genre;
 use App\Models\Mood;
 use App\Models\Movie;
 use Illuminate\Http\RedirectResponse;
@@ -38,7 +39,7 @@ class DiscoveryController extends Controller
 
     public function browse(Request $request): View
     {
-        $genres = $this->catalogue->handpicked()->pluck('genres')->flatten()->unique()->sort()->values();
+        $genres = Genre::where('visible', true)->orderBy('name')->pluck('name');
         $rules = Mood::where('active', true)->with('genres')->orderBy('id')->get()->keyBy('name');
         $moods = $rules->pluck('name');
         $sections = config('cinema.sections');
