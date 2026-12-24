@@ -25,6 +25,7 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
     Route::patch('/reviews/{review}', [ReviewController::class, 'update'])->can('update', 'review')->name('reviews.update');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->can('delete', 'review')->name('reviews.destroy');
     Route::get('/reviews/{section}/{id}/return', [ReviewController::class, 'returnToTitle'])

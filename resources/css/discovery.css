@@ -399,3 +399,18 @@
     .review-area { padding-top: 24px; }
     .rating-panel .action { width: 100%; }
 }
+
+.history-entry, .review-info { display: flex; gap: 18px; }
+.history-entry { padding-block: 24px; }
+.history-entry img { border-radius: 8px; aspect-ratio: 2/3; object-fit: cover; }
+.history-entry > a { flex: 0 0 80px; }
+.history-entry section { flex: 1; min-width: 0; }
+.history-entry h2 a:hover, .manage-review:hover { text-decoration: underline; }
+.review-info { flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.review-info time, .review-info .review-error { margin: 0; }
+.manage-review { display: inline-block; margin-top: 14px; color: #ff758b; font-weight: 600; }
+@media (max-width: 540px) {
+    .history-entry { gap: 12px; }
+    .history-entry > a { flex-basis: 56px; }
+    .history-entry img { width: 56px; }
+}

@@ -10,9 +10,17 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $reviews = $request->user()->reviews()->with('movie')->latest('id')->simplePaginate(10);
+
+        return view('reviews', compact('reviews'));
+    }
+
     /** @return array{rating: int|string, body: ?string} */
     private function validatedReview(Request $request): array
     {

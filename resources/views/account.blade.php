@@ -9,6 +9,7 @@
     </dl>
     <p class="mb-3"><a href="{{ route('home') }}">Explore movies →</a></p>
     <p class="mb-3"><a href="{{ route('watchlist.index') }}">My watchlist →</a></p>
+    <p class="mb-3"><a href="{{ route('reviews.index') }}">My reviews →</a></p>
     @can('access-admin')
         <a href="{{ route('admin') }}">Administration →</a>
     @endcan
