@@ -11,7 +11,7 @@
 @else
     <div class="movies">
         @foreach($results['titles'] as $id => $film)
-            <x-movie-card :id="$id" :film="$film" />
+            <x-movie-card :id="$id" :film="$film" :alias="$aliases[$section.'/'.$id] ?? null" />
         @endforeach
     </div>
 @endif

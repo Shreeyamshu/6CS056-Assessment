@@ -44,7 +44,7 @@
         </section>
     @endif
     @foreach($rows as $key => $picks)
-        <section class="page-width picks">
+        <section class="page-width picks" data-picks>
             <div class="row-heading">
                 <h2>{{ $section ? 'Handpicked '.$sections[$key] : $sections[$key] }}</h2>
                 @if($section)

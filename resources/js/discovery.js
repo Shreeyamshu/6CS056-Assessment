@@ -40,6 +40,41 @@ if (trailer?.showModal) {
     trailer.addEventListener('close', () => player.replaceChildren());
 }
 
+function reconcileTitles() {
+    const links = new Set();
+    const matches = new Set();
+    for (const group of document.querySelectorAll('[data-live], [data-picks]')) {
+        const cards = group.querySelectorAll('.movie');
+        if (!cards.length) {
+            group.hidden = false;
+            continue;
+        }
+
+        let films = 0;
+        let series = 0;
+        for (const card of cards) {
+            const { match, source, format } = card.dataset;
+            const crossListed = source === 'AniList' && match && matches.has(match);
+            card.hidden = links.has(card.href) || Boolean(crossListed);
+            if (card.hidden) continue;
+
+            links.add(card.href);
+            if (source === 'TMDB' || source === 'Cinemeta') matches.add(match);
+            if (format === 'movie') films++;
+            else series++;
+        }
+
+        const count = group.querySelector('[data-count]');
+        if (count) {
+            count.textContent = [
+                films && (films + (films === 1 ? ' film' : ' films')),
+                series && (series + ' series'),
+            ].filter(Boolean).join(' · ');
+        }
+        group.hidden = !films && !series && !group.querySelector('.live-pages');
+    }
+}
+
 async function loadCatalogue(panel, page = 1, signal) {
     const url = new URL(panel.dataset.live);
     url.searchParams.set('page', page);
@@ -61,6 +96,7 @@ async function loadCatalogue(panel, page = 1, signal) {
         panel.replaceChildren('Unable to load live titles. ', retry);
     } finally {
         panel.removeAttribute('aria-busy');
+        if (panel.isConnected) reconcileTitles();
     }
 }
 

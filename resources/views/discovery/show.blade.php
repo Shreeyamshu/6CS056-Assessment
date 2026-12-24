@@ -21,37 +21,47 @@
             </div>
         </div>
     </article>
-    @if(($film['source'] ?? null) === 'TMDB')
-        <section class="page-width picks availability">
-            <div class="row-heading">
-                <h2>Where to watch</h2>
-                <form method="get">
-                    <select name="region" aria-label="Country">
-                        @foreach(config('cinema.regions') as $code => $country)
-                            <option value="{{ $code }}" @selected($region === $code)>{{ $country }}</option>
-                        @endforeach
-                    </select>
-                    <button class="action">Check</button>
-                </form>
+    <section class="page-width picks availability">
+        <div class="row-heading">
+            <h2>Where to watch</h2>
+            <form method="get">
+                <select name="region" aria-label="Country">
+                    @foreach(config('cinema.regions') as $code => $country)
+                        <option value="{{ $code }}" @selected($region === $code)>{{ $country }}</option>
+                    @endforeach
+                </select>
+                <button class="action">Check</button>
+            </form>
+        </div>
+        @php
+            $availability = $film['providers'][$region] ?? [];
+            $options = array_intersect_key([
+                'flatrate' => 'Subscription', 'free' => 'Free', 'ads' => 'With ads', 'rent' => 'Rent', 'buy' => 'Buy',
+            ], array_filter($availability));
+        @endphp
+        @forelse($options as $key => $label)
+            <div class="provider-group">
+                <strong>{{ $label }}</strong>
+                <ul>
+                    @foreach($availability[$key] as $provider)
+                        <li>
+                            @if(! empty($provider['logo_path']))
+                                <img width="28" height="28" alt="" src="https://image.tmdb.org/t/p/w92{{ $provider['logo_path'] }}">
+                            @endif
+                            {{ $provider['provider_name'] }}
+                        </li>
+                    @endforeach
+                </ul>
             </div>
-            @php
-                $availability = $film['providers'][$region] ?? [];
-                $options = array_intersect_key([
-                    'flatrate' => 'Subscription', 'free' => 'Free', 'ads' => 'With ads', 'rent' => 'Rent', 'buy' => 'Buy',
-                ], array_filter($availability));
-            @endphp
-            @forelse($options as $key => $label)
-                <p><strong>{{ $label }}</strong> · {{ implode(', ', array_column($availability[$key], 'provider_name')) }}</p>
-            @empty
-                <p>Availability is unknown for this country.</p>
-            @endforelse
-            <p class="quantity">Availability data from JustWatch
-                @if(str_starts_with($availability['link'] ?? '', 'https://www.themoviedb.org/'))
-                    · <a href="{{ $availability['link'] }}" rel="noopener noreferrer" target="_blank">View on TMDB ↗</a>
-                @endif
-            </p>
-        </section>
-    @endif
+        @empty
+            <p>Availability is unknown for this country.</p>
+        @endforelse
+        <p class="quantity">Availability data from JustWatch
+            @if(str_starts_with($availability['link'] ?? '', 'https://www.themoviedb.org/'))
+                · <a href="{{ $availability['link'] }}" rel="noopener noreferrer" target="_blank">View on TMDB ↗</a>
+            @endif
+        </p>
+    </section>
     <section class="page-width picks">
         <h2>More like this</h2>
         <div class="movies">

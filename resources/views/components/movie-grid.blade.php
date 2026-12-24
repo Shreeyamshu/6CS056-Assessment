@@ -1,8 +1,9 @@
 @foreach($liveSections as $key)
     <section class="picks" data-live="{{ route('catalogue', ['section' => $key, 'q' => $selected['q']]) }}">
-        <p class="quantity">Searching {{ config('cinema.sections.'.$key) }}…</p>
+        <p class="quantity" data-count>Searching {{ config('cinema.sections.'.$key) }}…</p>
     </section>
 @endforeach
+<div data-picks>
 @if($liveSections && count($films))
     <h2 class="picks">CineMatch picks</h2>
 @endif
@@ -10,7 +11,7 @@
     $filmCount = $films->where('section', 'movies')->count();
     $seriesCount = $films->count() - $filmCount;
 @endphp
-<p class="quantity">
+<p class="quantity" data-count>
     @if($filmCount){{ $filmCount }} {{ $filmCount === 1 ? 'film' : 'films' }}@endif
     @if($filmCount && $seriesCount) · @endif
     @if($seriesCount){{ $seriesCount }} series @endif
@@ -30,3 +31,4 @@
         <a href="{{ route('discover') }}">Show all titles</a>
     </div>
 @endif
+</div>

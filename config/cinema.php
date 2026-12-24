@@ -11,6 +11,7 @@ return [
     'moods' => ['Feel-good', 'Thrilling', 'Romantic', 'Adventurous', 'Thoughtful', 'Intense', 'Epic'],
     'films' => [
         'tt15239678' => [
+            'tmdb_id' => 693134,
             'title' => 'Dune: Part Two',
             'year' => 2024,
             'minutes' => 167,
@@ -21,6 +22,7 @@ return [
             'summary' => 'On Arrakis, Paul joins Chani and the Fremen to fight the people who destroyed his family. His visions warn him what victory could cost.',
         ],
         'tt4633694' => [
+            'tmdb_id' => 324857,
             'title' => 'Spider-Man: Into the Spider-Verse',
             'year' => 2018,
             'minutes' => 117,
@@ -31,6 +33,7 @@ return [
             'summary' => 'Brooklyn teenager Miles Morales has a new set of powers. To get his city back, he’ll need help from a few other Spider-People.',
         ],
         'tt15398776' => [
+            'tmdb_id' => 872585,
             'title' => 'Oppenheimer',
             'year' => 2023,
             'minutes' => 181,
@@ -41,6 +44,8 @@ return [
             'summary' => 'J. Robert Oppenheimer races to build an atomic bomb at Los Alamos and spends the years that follow confronting the consequences.',
         ],
         'tt5311514' => [
+            'tmdb_id' => 372058,
+            'anilist_id' => 21519,
             'anime' => true,
             'title' => 'Your Name.',
             'year' => 2016,
@@ -52,6 +57,7 @@ return [
             'summary' => 'Two teenagers keep waking up in each other’s lives. They leave messages to make sense of it, until the messages stop.',
         ],
         'tt0816692' => [
+            'tmdb_id' => 157336,
             'title' => 'Interstellar',
             'year' => 2014,
             'minutes' => 169,
@@ -62,6 +68,7 @@ return [
             'summary' => 'A pilot leaves his children on a failing Earth to search for a future among the stars. Every hour away could cost him years at home.',
         ],
         'tt6751668' => [
+            'tmdb_id' => 496243,
             'title' => 'Parasite',
             'year' => 2019,
             'minutes' => 133,
@@ -72,6 +79,7 @@ return [
             'summary' => 'One tutoring job gives the Kim family a way into the Parks’ luxurious home. Someone else already knows its secrets.',
         ],
         'tt1877830' => [
+            'tmdb_id' => 414906,
             'title' => 'The Batman',
             'year' => 2022,
             'minutes' => 177,
@@ -82,6 +90,8 @@ return [
             'summary' => 'Batman follows a trail of cryptic clues into Gotham’s underworld, where a masked killer is targeting the city’s most powerful figures.',
         ],
         'tt0245429' => [
+            'tmdb_id' => 129,
+            'anilist_id' => 199,
             'anime' => true,
             'title' => 'Spirited Away',
             'year' => 2001,
@@ -93,6 +103,7 @@ return [
             'summary' => 'Chihiro must earn her way through a bathhouse for spirits to rescue her parents and remember her own name.',
         ],
         'tt1856101' => [
+            'tmdb_id' => 335984,
             'title' => 'Blade Runner 2049',
             'year' => 2017,
             'minutes' => 164,
@@ -103,6 +114,7 @@ return [
             'summary' => 'A discovery beneath a dead tree sends Officer K in search of a blade runner who disappeared thirty years ago.',
         ],
         'tt3783958' => [
+            'tmdb_id' => 313369,
             'title' => 'La La Land',
             'year' => 2016,
             'minutes' => 129,
@@ -113,6 +125,7 @@ return [
             'summary' => 'A pianist and an aspiring actor fall in love in Los Angeles. As their careers take off, their dreams begin to pull them apart.',
         ],
         'tt5052448' => [
+            'tmdb_id' => 419430,
             'title' => 'Get Out',
             'year' => 2017,
             'minutes' => 104,
@@ -123,6 +136,7 @@ return [
             'summary' => 'A photographer heads out of town to meet his girlfriend’s family. The warm reception soon starts to feel rehearsed.',
         ],
         'tt6710474' => [
+            'tmdb_id' => 545611,
             'title' => 'Everything Everywhere All at Once',
             'year' => 2022,
             'minutes' => 140,
@@ -133,6 +147,7 @@ return [
             'summary' => 'An unexpected trip through parallel lives gives a laundromat owner a chance to reconnect with her daughter.',
         ],
         'tt2278388' => [
+            'tmdb_id' => 120467,
             'title' => 'The Grand Budapest Hotel',
             'year' => 2014,
             'minutes' => 100,
@@ -143,6 +158,7 @@ return [
             'summary' => 'A devoted lobby boy helps a legendary concierge untangle a murder, a disputed will and the theft of a priceless painting.',
         ],
         'tt2948372' => [
+            'tmdb_id' => 508442,
             'title' => 'Soul',
             'year' => 2020,
             'minutes' => 101,
@@ -153,6 +169,7 @@ return [
             'summary' => 'A jazz teacher finally gets his dream gig, only to find himself helping an unborn soul discover what makes life worth living.',
         ],
         'tt1375666' => [
+            'tmdb_id' => 27205,
             'title' => 'Inception',
             'year' => 2010,
             'minutes' => 148,
@@ -163,6 +180,7 @@ return [
             'summary' => 'A thief who steals secrets from dreams is offered a way home. This time, his crew must plant an idea instead.',
         ],
         'tt0109830' => [
+            'tmdb_id' => 13,
             'title' => 'Forrest Gump',
             'year' => 1994,
             'minutes' => 142,
@@ -173,6 +191,7 @@ return [
             'summary' => 'Forrest looks back on a life that carried him across America and always led him back to his childhood friend Jenny.',
         ],
         'tt1745960' => [
+            'tmdb_id' => 361743,
             'title' => 'Top Gun: Maverick',
             'year' => 2022,
             'minutes' => 131,
@@ -183,6 +202,7 @@ return [
             'summary' => 'Maverick returns to train a team of elite pilots for a dangerous mission. One of them is the son of his late best friend.',
         ],
         'tt2096673' => [
+            'tmdb_id' => 150540,
             'title' => 'Inside Out',
             'year' => 2015,
             'minutes' => 95,

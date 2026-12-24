@@ -134,15 +134,68 @@ class LiveCatalogue
     }
 
     /**
+     * @param  array<string, mixed>  $film
+     * @return array<string, mixed>
+     */
+    public function withAvailability(array $film): array
+    {
+        if (! $this->hasTmdb() || ($film['source'] ?? null) === 'TMDB') {
+            return $film;
+        }
+
+        $movie = $film['movie'] ?? ($film['section'] === 'movies');
+        $type = $movie ? 'movie' : 'tv';
+        if (isset($film['anilist_id'])) {
+            $anime = $this->fetch('AniList', '', [
+                'query' => self::ANIME_DETAILS, 'variables' => ['id' => $film['anilist_id']],
+            ], optional: true);
+            $film['episodes'] = $anime['data']['Media']['episodes'] ?? null;
+            $film['movie'] = $movie;
+        }
+
+        $id = $film['tmdb_id'] ?? null;
+        if (! $id && $film['section'] === 'anime' && ! empty($film['year'])) {
+            $response = $this->fetch('TMDB', 'search/'.$type, [
+                'query' => $film['title'], 'include_adult' => 'false',
+                $movie ? 'year' : 'first_air_date_year' => $film['year'],
+            ], optional: true);
+            $matches = collect($response['results'] ?? [])->filter(function (array $item) use ($film): bool {
+                $title = $item['title'] ?? $item['name'] ?? '';
+                $date = $item['release_date'] ?? $item['first_air_date'] ?? '';
+
+                return empty($item['adult']) && in_array(16, $item['genre_ids'] ?? [], true)
+                    && mb_strtolower($title) === mb_strtolower($film['title'])
+                    && substr($date, 0, 4) === (string) $film['year'];
+            });
+            if ($matches->count() === 1) {
+                $id = $matches->first()['id'] ?? null;
+            }
+        }
+
+        if (is_int($id) && $id > 0) {
+            $details = $this->fetch('TMDB', $type.'/'.$id, ['append_to_response' => 'videos,credits,watch/providers'], optional: true);
+            if (($details['id'] ?? null) === $id && empty($details['adult'])) {
+                $film['providers'] = $details['watch/providers']['results'] ?? [];
+                if ($film['section'] === 'tv-series') {
+                    $film['episodes'] = $details['number_of_episodes'] ?? null;
+                    $film['movie'] = false;
+                }
+            }
+        }
+
+        return $film;
+    }
+
+    /**
      * @param  array<string,mixed>  $parameters
      * @return array<string,mixed>|null
      */
-    private function fetch(string $source, string $path, array $parameters = []): ?array
+    private function fetch(string $source, string $path, array $parameters = [], bool $optional = false): ?array
     {
         $key = 'live:'.$source.':'.hash('sha256', $path.json_encode($parameters));
         $cooldown = 'live:cooldown:'.$source;
 
-        return Cache::remember($key, 600, function () use ($source, $path, $parameters, $cooldown): ?array {
+        return Cache::remember($key, 600, function () use ($source, $path, $parameters, $cooldown, $optional): ?array {
             if (Cache::has($cooldown)) {
                 return null;
             }
@@ -160,7 +213,7 @@ class LiveCatalogue
             if ($response->status() === 429) {
                 Cache::put($cooldown, true, min(3600, max(60, (int) $response->header('Retry-After'))));
             }
-            if ($response->status() === 404 && ! str_starts_with($path, 'catalog/')) {
+            if (! $optional && $response->status() === 404 && ! str_starts_with($path, 'catalog/')) {
                 abort(404);
             }
             $data = $response->json();
@@ -209,7 +262,7 @@ class LiveCatalogue
             $genres = array_column($item['genres'] ?? [], 'name');
             $poster = empty($item['poster_path']) ? null : 'https://image.tmdb.org/t/p/w500'.$item['poster_path'];
             $backdrop = empty($item['backdrop_path']) ? null : 'https://image.tmdb.org/t/p/w1280'.$item['backdrop_path'];
-            $minutes = $movie ? ($item['runtime'] ?? null) : ($item['episode_run_time'][0] ?? null);
+            $minutes = $movie ? ($item['runtime'] ?? null) : ($item['episode_run_time'][0] ?? $item['last_episode_to_air']['runtime'] ?? null);
             $episodes = $item['number_of_episodes'] ?? null;
             $trailer = collect($item['videos']['results'] ?? [])
                 ->where('site', 'YouTube')->where('type', 'Trailer')->sortByDesc('official')->first()['key'] ?? null;

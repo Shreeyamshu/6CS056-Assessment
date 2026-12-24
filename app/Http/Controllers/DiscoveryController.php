@@ -14,7 +14,7 @@ class DiscoveryController extends Controller
     public function __construct(private LiveCatalogue $liveCatalogue) {}
 
     /**
-     * @return Collection<string, array{section: string, title: string, minutes: int, year: int, genres: list<string>, moods: list<string>, trailer: string, summary: string, director?: string, anime?: bool, subject_left?: bool}>
+     * @return Collection<string, array{section: string, title: string, minutes: int, year: int, genres: list<string>, moods: list<string>, trailer: string, summary: string, director?: string, anime?: bool, subject_left?: bool, tmdb_id?: int, anilist_id?: int}>
      */
     private function catalogue(?string $section = null): Collection
     {
@@ -29,6 +29,27 @@ class DiscoveryController extends Controller
             null => $movies->union($series)->union($anime),
             default => abort(404),
         };
+    }
+
+    /**
+     * @return array<string, array{id: string, section: string}>
+     */
+    private function aliases(): array
+    {
+        $aliases = [];
+        foreach ($this->catalogue() as $id => $film) {
+            $target = ['id' => $id, 'section' => $film['section']];
+            $type = $film['section'] === 'movies' ? 'movies' : 'tv-series';
+            $aliases[$type.'/cinemeta-'.$id] = $target;
+            if (isset($film['tmdb_id'])) {
+                $aliases[$type.'/tmdb-'.$film['tmdb_id']] = $target;
+            }
+            if (isset($film['anilist_id']) && $this->liveCatalogue->hasTmdb()) {
+                $aliases['anime/anilist-'.$film['anilist_id']] = $target;
+            }
+        }
+
+        return $aliases;
     }
 
     public function index(?string $section = null): View
@@ -105,13 +126,20 @@ class DiscoveryController extends Controller
         $search = $query['q'] ?? '';
         $results = $this->liveCatalogue->listings($section, $search, $page);
 
-        return view('components.live-titles', compact('section', 'results', 'page', 'search'));
+        $aliases = $this->aliases();
+
+        return view('components.live-titles', compact('section', 'results', 'page', 'search', 'aliases'));
     }
 
     public function show(Request $request, string $id, string $section): View|RedirectResponse
     {
-        $region = $request->query('region', 'GB');
+        $region = $request->query('region', $request->session()->get('region', 'GB'));
         abort_unless(is_string($region) && in_array($region, array_keys(config('cinema.regions')), true), 422);
+
+        $alias = $this->aliases()[$section.'/'.$id] ?? null;
+        if ($alias) {
+            return to_route($alias['section'].'.show', ['id' => $alias['id'], 'region' => $request->query('region')]);
+        }
 
         $films = $this->catalogue($section);
         if (str_starts_with($id, 'tt')) {
@@ -123,6 +151,11 @@ class DiscoveryController extends Controller
                 return redirect()->route($section)->with('catalogue_error', 'This title is temporarily unavailable. Please try again later.');
             }
         }
+        if ($request->has('region')) {
+            $request->session()->put('region', $region);
+        }
+
+        $film = $this->liveCatalogue->withAvailability($film);
         $related = $films->except($id)->where('title', '!=', $film['title'])
             ->sortByDesc(fn (array $other): int => count(array_intersect($film['genres'], $other['genres']))
                 + count(array_intersect($film['moods'] ?? [], $other['moods'])))

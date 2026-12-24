@@ -4,6 +4,7 @@
 return [
     'tv-series' => [
         'tt4574334' => [
+            'tmdb_id' => 66732,
             'title' => 'Stranger Things',
             'year' => 2016,
             'minutes' => 65,
@@ -13,6 +14,7 @@ return [
             'summary' => 'A boy vanishes in Hawkins, Indiana. As his friends search the woods, they meet a girl with strange powers and a connection to a world just beneath their own.',
         ],
         'tt0903747' => [
+            'tmdb_id' => 1396,
             'title' => 'Breaking Bad',
             'year' => 2008,
             'minutes' => 49,
@@ -22,6 +24,7 @@ return [
             'summary' => 'A chemistry teacher facing a grim diagnosis teams up with a former student to make money for his family. Each decision pulls them deeper into the drug trade.',
         ],
         'tt3581920' => [
+            'tmdb_id' => 100088,
             'title' => 'The Last of Us',
             'year' => 2023,
             'minutes' => 56,
@@ -31,6 +34,7 @@ return [
             'summary' => 'Joel agrees to smuggle a teenager out of a quarantine zone. The journey across a ruined America gives them both something to lose.',
         ],
         'tt0944947' => [
+            'tmdb_id' => 1399,
             'title' => 'Game of Thrones',
             'year' => 2011,
             'minutes' => 57,
@@ -40,6 +44,7 @@ return [
             'summary' => 'While rival families fight for the Iron Throne, an ancient threat stirs beyond the northern wall.',
         ],
         'tt13443470' => [
+            'tmdb_id' => 119051,
             'title' => 'Wednesday',
             'year' => 2022,
             'minutes' => 54,
@@ -49,6 +54,7 @@ return [
             'summary' => 'At Nevermore Academy, Wednesday Addams investigates a string of killings and a secret her parents have kept for years.',
         ],
         'tt1475582' => [
+            'tmdb_id' => 19885,
             'title' => 'Sherlock',
             'year' => 2010,
             'minutes' => 88,
@@ -58,6 +64,7 @@ return [
             'summary' => 'A veteran looking for a flat in London ends up sharing rooms and a series of baffling cases with Sherlock Holmes.',
         ],
         'tt3032476' => [
+            'tmdb_id' => 60059,
             'title' => 'Better Call Saul',
             'year' => 2015,
             'minutes' => 50,
@@ -67,6 +74,7 @@ return [
             'summary' => 'Jimmy McGill wants to prove himself as a lawyer in Albuquerque. His talent for cutting corners keeps getting in the way.',
         ],
         'tt11198330' => [
+            'tmdb_id' => 94997,
             'title' => 'House of the Dragon',
             'year' => 2022,
             'minutes' => 60,
@@ -76,6 +84,7 @@ return [
             'summary' => 'A king names his daughter heir to the Iron Throne. A bitter fight over the succession divides the dragon riders of House Targaryen.',
         ],
         'tt2356777' => [
+            'tmdb_id' => 46648,
             'title' => 'True Detective',
             'year' => 2014,
             'minutes' => 61,
@@ -85,6 +94,7 @@ return [
             'summary' => 'Investigators follow cases that haunt them for years, starting with two Louisiana detectives and a murder in the cane fields.',
         ],
         'tt2861424' => [
+            'tmdb_id' => 60625,
             'title' => 'Rick and Morty',
             'year' => 2013,
             'minutes' => 22,
@@ -94,6 +104,7 @@ return [
             'summary' => 'An anxious teenager tags along on his grandfather’s reckless experiments across the multiverse.',
         ],
         'tt0141842' => [
+            'tmdb_id' => 1398,
             'title' => 'The Sopranos',
             'year' => 1999,
             'minutes' => 54,
@@ -103,6 +114,7 @@ return [
             'summary' => 'When panic attacks bring Tony Soprano to therapy, he has to talk around a difficult detail of his working life. He runs a New Jersey mob family.',
         ],
         'tt2879552' => [
+            'tmdb_id' => 64464,
             'title' => '11.22.63',
             'year' => 2016,
             'minutes' => 55,
@@ -114,6 +126,7 @@ return [
     ],
     'anime' => [
         'tt14986406' => [
+            'anilist_id' => 116674,
             'title' => 'Bleach: Thousand-Year Blood War',
             'subject_left' => true,
             'year' => 2022,
@@ -124,6 +137,8 @@ return [
             'summary' => 'Hollows are disappearing across Japan. When the Quincy declare war on the Soul Society, Ichigo must face the truth about his own power.',
         ],
         'tt12343534' => [
+            'tmdb_id' => 95479,
+            'anilist_id' => 113415,
             'title' => 'Jujutsu Kaisen',
             'year' => 2020,
             'minutes' => 24,
@@ -133,6 +148,8 @@ return [
             'summary' => 'Yuji swallows a cursed object to save his friends and wakes up sharing his body with a legendary curse.',
         ],
         'tt2560140' => [
+            'tmdb_id' => 1429,
+            'anilist_id' => 16498,
             'title' => 'Attack on Titan',
             'year' => 2013,
             'minutes' => 25,
@@ -142,6 +159,8 @@ return [
             'summary' => 'After a giant breaches the wall around his hometown, Eren joins the soldiers who venture outside to hunt Titans.',
         ],
         'tt0388629' => [
+            'tmdb_id' => 37854,
+            'anilist_id' => 21,
             'title' => 'One Piece',
             'year' => 1999,
             'minutes' => 25,
@@ -151,6 +170,8 @@ return [
             'summary' => 'Luffy sets sail in a tiny boat to gather a crew, find a legendary treasure and become King of the Pirates.',
         ],
         'tt9335498' => [
+            'tmdb_id' => 85937,
+            'anilist_id' => 101922,
             'title' => 'Demon Slayer: Kimetsu no Yaiba',
             'year' => 2019,
             'minutes' => 26,
@@ -160,6 +181,8 @@ return [
             'summary' => 'Tanjiro takes up a sword and sets out to find a way to turn his younger sister Nezuko back into a human.',
         ],
         'tt0877057' => [
+            'tmdb_id' => 13916,
+            'anilist_id' => 1535,
             'title' => 'Death Note',
             'year' => 2006,
             'minutes' => 24,
@@ -169,6 +192,8 @@ return [
             'summary' => 'A student finds a notebook that kills anyone whose name he writes inside. A detective known only as L sets out to catch him.',
         ],
         'tt0434665' => [
+            'tmdb_id' => 30984,
+            'anilist_id' => 269,
             'title' => 'Bleach',
             'year' => 2004,
             'minutes' => 24,
@@ -178,6 +203,8 @@ return [
             'summary' => 'Ichigo has always seen ghosts. One night a wounded Soul Reaper hands him her sword and the job of protecting his town.',
         ],
         'tt0988824' => [
+            'tmdb_id' => 31910,
+            'anilist_id' => 1735,
             'title' => 'Naruto: Shippuden',
             'year' => 2007,
             'minutes' => 23,
@@ -187,6 +214,8 @@ return [
             'summary' => 'Naruto returns to the Hidden Leaf Village after years of training, determined to bring his friend Sasuke home.',
         ],
         'tt1355642' => [
+            'tmdb_id' => 31911,
+            'anilist_id' => 5114,
             'title' => 'Fullmetal Alchemist: Brotherhood',
             'year' => 2009,
             'minutes' => 24,
@@ -196,6 +225,8 @@ return [
             'summary' => 'Two brothers search for the Philosopher’s Stone to restore what they lost in a forbidden alchemy experiment.',
         ],
         'tt13706018' => [
+            'tmdb_id' => 120089,
+            'anilist_id' => 140960,
             'title' => 'Spy x Family',
             'year' => 2022,
             'minutes' => 24,
@@ -205,6 +236,8 @@ return [
             'summary' => 'A spy needs a family for a mission. His new wife is an assassin and their adopted daughter can read both their minds.',
         ],
         'tt22248376' => [
+            'tmdb_id' => 209867,
+            'anilist_id' => 154587,
             'title' => 'Frieren: Beyond Journey’s End',
             'year' => 2023,
             'minutes' => 25,
@@ -214,6 +247,8 @@ return [
             'summary' => 'Decades after defeating the Demon King, an elven mage retraces her journey to understand the friends she outlived.',
         ],
         'tt4508902' => [
+            'tmdb_id' => 63926,
+            'anilist_id' => 21087,
             'title' => 'One Punch Man',
             'year' => 2015,
             'minutes' => 24,

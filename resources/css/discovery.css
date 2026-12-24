@@ -311,3 +311,10 @@
 .details .feature-copy, .movie h3, .film-meta span { overflow-wrap: anywhere; }
 .film-meta span { min-width: 0; }
 .film-meta span + span::before { flex-shrink: 0; }
+
+.provider-group { margin-top: 20px; }
+.provider-group ul, .provider-group li { display: flex; align-items: center; gap: 10px; }
+.provider-group ul { flex-wrap: wrap; margin-top: 9px; list-style: none; }
+.provider-group li { font-size: 14px; color: #ececf1; border: 1px solid #ffffff20; padding: 7px 12px 7px 8px; border-radius: 10px; background: #16161b; }
+.provider-group img { border-radius: 6px; flex-shrink: 0; }
+.availability .quantity { font-size: 14px; margin-top: 20px; }
