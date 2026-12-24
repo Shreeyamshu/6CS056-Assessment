@@ -46,4 +46,25 @@ class ReviewController extends Controller
         return to_route($target['section'].'.show', $target['id'])->withFragment('reviews')
             ->with('review_status', $data['body'] === null ? 'Rating saved.' : 'Review published.');
     }
+
+    public function update(Request $request, Review $review): RedirectResponse
+    {
+        $review->update($this->validatedReview($request));
+
+        return $this->returnToReviews($review->movie, 'Your rating and review have been updated.');
+    }
+
+    public function destroy(Review $review): RedirectResponse
+    {
+        $movie = $review->movie;
+        $review->delete();
+
+        return $this->returnToReviews($movie, 'Your rating and review have been deleted.');
+    }
+
+    private function returnToReviews(Movie $movie, string $message): RedirectResponse
+    {
+        return to_route($movie->section.'.show', $movie->catalogue_id)->withFragment('reviews')
+            ->with('review_status', $message);
+    }
 }

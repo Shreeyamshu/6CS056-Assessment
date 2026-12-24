@@ -65,4 +65,25 @@ class ReviewTest extends TestCase
         $this->post(route('reviews.store', ['movies', 'tt0944947']), ['rating' => 4])->assertNotFound();
         $this->assertDatabaseCount('movies', 0);
     }
+
+    public function test_only_the_author_can_change_or_delete_a_review(): void
+    {
+        $review = Review::factory()->create(['rating' => 4]);
+        foreach ([User::factory()->create(), User::factory()->admin()->create()] as $other) {
+            $this->actingAs($other)->patch(route('reviews.update', $review), ['rating' => 10])->assertForbidden();
+            $this->delete(route('reviews.destroy', $review))->assertForbidden();
+        }
+        $this->assertSame(4, $review->refresh()->rating);
+
+        $this->actingAs($review->user)->patch(route('reviews.update', $review), ['rating' => -1])
+            ->assertSessionHasErrors('rating');
+        $this->patch(route('reviews.update', $review), ['rating' => 9, 'body' => 'Worth a second watch.'])
+            ->assertSessionHas('review_status');
+        $this->assertDatabaseHas('reviews', ['rating' => 9, 'body' => 'Worth a second watch.']);
+        $this->patch(route('reviews.update', $review), ['rating' => 7, 'body' => ''])->assertSessionHasNoErrors();
+        $this->assertNull($review->refresh()->body);
+        $this->delete(route('reviews.destroy', $review))->assertSessionHas('review_status');
+        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
+        $this->assertDatabaseHas('movies', ['id' => $review->movie_id]);
+    }
 }
