@@ -453,3 +453,12 @@
 .spotlight-slot { min-width: 0; }
 .spotlight-slot .cover { display: block; margin-bottom: 12px; }
 .spotlight-slot select { text-overflow: ellipsis; }
+.member-search { margin-bottom: 20px; }
+.member-search input[type=search] { margin: 0; flex: 1 1 230px; max-width: 460px; }
+.member-access { max-width: 330px; }
+.member-access summary { cursor: pointer; color: #ff758b; padding-block: 10px; }
+.member-access p { color: #d3d3dd; line-height: 1.6; margin-bottom: 10px; }
+@media (max-width: 540px) {
+    .member-access { max-width: 100%; }
+    .member-search input[type=search] { flex-basis: 100%; }
+}

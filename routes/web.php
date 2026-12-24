@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DiscoveryController;
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MoodController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewModerationController;
@@ -45,6 +46,8 @@ Route::middleware('auth')->group(function (): void {
         });
     Route::view('/account', 'account')->name('account');
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function (): void {
+        Route::get('/members', [MemberController::class, 'index'])->name('members.index');
+        Route::patch('/members/{user}', [MemberController::class, 'update'])->name('members.update');
         Route::get('/spotlight', [SpotlightController::class, 'edit'])->name('spotlight.edit');
         Route::put('/spotlight', [SpotlightController::class, 'update'])->name('spotlight.update');
         Route::resource('moods', MoodController::class)->except('show');
