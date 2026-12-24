@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DiscoveryController;
+use App\Http\Controllers\MoodController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewModerationController;
 use App\Http\Controllers\WatchlistController;
@@ -42,6 +43,9 @@ Route::middleware('auth')->group(function (): void {
             Route::delete('/', 'destroy')->name('watchlist.destroy');
         });
     Route::view('/account', 'account')->name('account');
+    Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function (): void {
+        Route::resource('moods', MoodController::class)->except('show');
+    });
     Route::get('/admin/reviews', [ReviewModerationController::class, 'index'])->can('access-admin')->name('admin.reviews.index');
     Route::patch('/admin/reviews/{review}', [ReviewModerationController::class, 'update'])->can('access-admin')->name('admin.reviews.update');
     Route::get('/admin', AdminController::class)->can('access-admin')->name('admin');

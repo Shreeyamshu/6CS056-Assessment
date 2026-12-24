@@ -439,3 +439,14 @@
     .admin-stats div { padding: 15px; }
     .admin-nav a { font-size: 14px; }
 }
+.admin-editor { display: grid; gap: 22px; max-width: 780px; }
+.admin-editor input[type=text], .management select, .management input[type=search] {
+    display: block; margin-top: 8px; width: 100%; padding: 11px 14px; background: #15151b;
+    color: white; border: 1px solid #ffffff35; border-radius: 9px;
+}
+.management input[type=checkbox] { accent-color: var(--red); width: 17px; height: 17px; vertical-align: middle; }
+.genre-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 10px; margin-top: 12px; }
+.genre-options label { cursor: pointer; border-radius: 9px; padding: 12px; border: 1px solid #ffffff25; }
+.genre-options label:has(:checked) { background: #481323; border-color: #da3553; }
+.management .admin-tools > a:not(.action) { color: #ff758b; }
+.moods a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
