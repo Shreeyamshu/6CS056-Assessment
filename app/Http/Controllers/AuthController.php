@@ -54,7 +54,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if (strlen($credentials['password']) > self::BCRYPT_MAX_BYTES || ! Auth::attempt($credentials)) {
+        if (strlen($credentials['password']) > self::BCRYPT_MAX_BYTES || ! Auth::attempt($credentials + ['suspended_at' => null])) {
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages([
