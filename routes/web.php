@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewModerationController;
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,8 @@ Route::middleware('auth')->group(function (): void {
             Route::delete('/', 'destroy')->name('watchlist.destroy');
         });
     Route::view('/account', 'account')->name('account');
+    Route::get('/admin/reviews', [ReviewModerationController::class, 'index'])->can('access-admin')->name('admin.reviews.index');
+    Route::patch('/admin/reviews/{review}', [ReviewModerationController::class, 'update'])->can('access-admin')->name('admin.reviews.update');
     Route::view('/admin', 'admin')->can('access-admin')->name('admin');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
