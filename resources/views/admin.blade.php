@@ -1,10 +1,37 @@
-<x-layout title="Administration">
-    <h1 id="heading">Administration</h1>
-    <p class="intro">You’re signed in as a CineMatch administrator.</p>
-    <p class="mb-3"><a href="{{ route('admin.reviews.index') }}">Moderate reviews →</a></p>
-    <a href="{{ route('account') }}">← My account</a>
-    <form method="post" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit" class="primary">Sign out</button>
-    </form>
-</x-layout>
+<x-admin-panel title="Administration">
+    <dl class="admin-stats">
+        @foreach($stats as $label => $count)
+            <div><dt>{{ $label }}</dt><dd>{{ number_format($count) }}</dd></div>
+        @endforeach
+    </dl>
+    <div class="admin-columns">
+        <section>
+            <div class="row-heading">
+                <h2>Homepage spotlight</h2>
+                <a href="{{ route('home') }}">View home <x-icon name="next" /></a>
+            </div>
+            <div class="admin-posters">
+                @foreach($spotlight as $id => $film)
+                    <x-movie-card :film="$film" :id="$id" />
+                @endforeach
+            </div>
+        </section>
+        <section>
+            <div class="row-heading">
+                <h2>Latest ratings</h2>
+                <a href="{{ route('admin.reviews.index') }}">Moderate <x-icon name="next" /></a>
+            </div>
+            @forelse($latest as $review)
+                <div class="admin-row">
+                    <div>
+                        <a href="{{ route($review->movie->section.'.show', $review->movie->catalogue_id) }}#reviews"><strong>{{ $review->movie->title }}</strong></a>
+                        <p class="quantity">{{ $review->user->name }} · {{ $review->created_at->format('j M Y') }}{{ $review->hidden_at ? ' · Hidden' : '' }}</p>
+                    </div>
+                    <span class="review-points">{{ $review->rating }}/10</span>
+                </div>
+            @empty
+                <p class="quantity">Member ratings will appear here once someone rates a title.</p>
+            @endforelse
+        </section>
+    </div>
+</x-admin-panel>
