@@ -21,6 +21,12 @@ class Movie extends Model
         return $this->hasMany(Review::class);
     }
 
+    /** @return HasMany<Review, $this> */
+    public function publicReviews(): HasMany
+    {
+        return $this->reviews()->whereNull('hidden_at');
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function savedBy(): BelongsToMany
     {

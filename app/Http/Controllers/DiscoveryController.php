@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Catalogue;
 use App\Http\LiveCatalogue;
+use App\Models\Movie;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -120,7 +121,13 @@ class DiscoveryController extends Controller
 
         $saved = $request->user()?->watchlist()->where('section', $section)->where('catalogue_id', $id)->exists() ?? false;
 
-        return view('discovery.show', compact('id', 'film', 'related', 'section', 'region', 'saved'));
+        $movie = Movie::where('section', $section)->where('catalogue_id', $id)
+            ->withCount('publicReviews')->withAvg('publicReviews', 'rating')->first();
+        $mine = $request->user() ? $movie?->reviews()->whereBelongsTo($request->user())->first() : null;
+        $reviews = $movie?->publicReviews()->whereNotNull('body')->with('user:id,name')
+            ->latest('id')->simplePaginate(5)->fragment('reviews');
+
+        return view('discovery.show', compact('id', 'film', 'related', 'section', 'region', 'saved', 'movie', 'mine', 'reviews'));
     }
 
     public function surprise(Request $request): RedirectResponse

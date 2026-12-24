@@ -7,6 +7,14 @@
             <p class="eyebrow">{{ $section === 'movies' ? 'Film' : config('cinema.sections.'.$section) }} details</p>
             <h1 @class(['long' => mb_strlen($film['title']) > 20])>{{ $film['title'] }}</h1>
             <x-film-meta :film="$film" />
+            <a class="rating-link" href="#reviews">
+                <x-icon name="star" />
+                @if($movie?->public_reviews_count)
+                    {{ number_format($movie->public_reviews_avg_rating, 1) }}/10 · {{ $movie->public_reviews_count }} {{ $movie->public_reviews_count === 1 ? 'rating' : 'ratings' }}
+                @else
+                    Rate this title
+                @endif
+            </a>
             <p class="synopsis">{{ $film['summary'] ?: 'No synopsis available.' }}</p>
             @isset($film['director'])
                 <p class="director">Directed by <strong>{{ $film['director'] }}</strong></p>
@@ -64,6 +72,7 @@
             @endif
         </p>
     </section>
+    <x-reviews :section="$section" :id="$id" :movie="$movie" :mine="$mine" :reviews="$reviews" />
     <section class="page-width picks">
         <h2>More like this</h2>
         <div class="movies">

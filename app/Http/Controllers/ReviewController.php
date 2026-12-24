@@ -22,6 +22,11 @@ class ReviewController extends Controller
         ]) + ['body' => null];
     }
 
+    public function returnToTitle(string $section, string $id): RedirectResponse
+    {
+        return to_route($section.'.show', $id)->withFragment('reviews');
+    }
+
     public function store(Request $request, Catalogue $catalogue, string $section, string $id): RedirectResponse
     {
         $data = $this->validatedReview($request);

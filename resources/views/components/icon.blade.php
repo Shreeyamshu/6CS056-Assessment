@@ -1,6 +1,7 @@
 @props(['name'])
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     @switch($name)
+        @case('star') <path fill="currentColor" stroke="none" d="M12 1.8 15.2 8.3 22.5 9.35 17.2 14.45 18.45 21.7 12 18.3 5.55 21.7 6.8 14.45 1.5 9.35 8.8 8.3Z"/> @break
         @case('bookmark') <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/> @break
         @case('search') <circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/> @break
         @case('shuffle') <path d="M3 6h3c5 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/> @break
