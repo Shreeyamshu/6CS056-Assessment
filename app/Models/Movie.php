@@ -7,12 +7,19 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['section', 'catalogue_id', 'title', 'year', 'poster'])]
 class Movie extends Model
 {
     /** @use HasFactory<MovieFactory> */
     use HasFactory;
+
+    /** @return HasMany<Review, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
 
     /** @return BelongsToMany<User, $this> */
     public function savedBy(): BelongsToMany
