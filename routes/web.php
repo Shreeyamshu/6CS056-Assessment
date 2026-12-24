@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DiscoveryController;
+use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DiscoveryController::class, 'index'])->name('home');
@@ -23,6 +24,13 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('/watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
+    Route::prefix('watchlist/{section}/{id}')->where(['section' => implode('|', array_keys(config('cinema.sections')))])
+        ->controller(WatchlistController::class)->group(function (): void {
+            Route::get('/return', 'returnToTitle')->name('watchlist.return');
+            Route::put('/', 'store')->middleware('throttle:60,1')->name('watchlist.store');
+            Route::delete('/', 'destroy')->name('watchlist.destroy');
+        });
     Route::view('/account', 'account')->name('account');
     Route::view('/admin', 'admin')->can('access-admin')->name('admin');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

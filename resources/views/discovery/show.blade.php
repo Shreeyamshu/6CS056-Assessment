@@ -17,8 +17,10 @@
                 @else
                     <span class="quantity">Trailer unavailable</span>
                 @endif
-                <a class="action secondary" href="{{ route($section) }}">All {{ config('cinema.sections.'.$section) }}</a>
+                <x-watchlist-button :section="$section" :id="$id" :title="$film['title']" :saved="$saved" />
+                <a class="action secondary all-titles" href="{{ route($section) }}">All {{ config('cinema.sections.'.$section) }}</a>
             </div>
+            <p class="watch-status" role="status">{{ session('watchlist_status') }}</p>
         </div>
     </article>
     <section class="page-width picks availability">

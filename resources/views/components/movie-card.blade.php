@@ -15,7 +15,7 @@
     <h3>{{ $film['title'] }}</h3>
     <p>
         @if($film['year']){{ $film['year'] }} <span>·</span>@endif
-        @if(request()->routeIs('discover', 'catalogue') || (request()->route('section') === 'anime' && $film['section'] === 'movies'))
+        @if(request()->routeIs('discover', 'catalogue', 'watchlist.index') || (request()->route('section') === 'anime' && $film['section'] === 'movies'))
             {{ ($film['movie'] ?? ($film['section'] === 'movies')) ? 'Movie' : config('cinema.sections.'.$film['section']) }}
         @else
             {{ $film['genres'][0] ?? '' }}

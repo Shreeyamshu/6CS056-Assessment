@@ -177,3 +177,49 @@ document.addEventListener('error', event => {
 document.querySelectorAll('.cinema img').forEach(image => {
     if (image.complete && !image.naturalWidth) image.hidden = true;
 });
+
+const watchStatus = document.querySelector('.watch-status');
+if (watchStatus) {
+    document.querySelectorAll('.watch-form').forEach(form => {
+        const button = form.querySelector('button');
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (button.disabled) return;
+            button.disabled = true;
+            watchStatus.textContent = 'Updating your watchlist…';
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    body: new FormData(form),
+                });
+                if ([401, 419].includes(response.status)) {
+                    watchStatus.textContent = 'Your session expired. Refresh the page and sign in again.';
+                    return;
+                }
+                if (!response.ok) throw new Error('Watchlist unavailable');
+                const result = await response.json();
+                watchStatus.textContent = result.message;
+                const card = form.closest('.saved-title');
+                if (card && !result.saved) {
+                    const grid = card.parentElement;
+                    const next = card.nextElementSibling || card.previousElementSibling;
+                    card.remove();
+                    const count = grid.childElementCount;
+                    document.querySelector('[data-list-count]').textContent = count + (count === 1 ? ' title' : ' titles');
+                    const empty = document.querySelector('[data-list-empty]');
+                    empty.hidden = count > 0;
+                    (next?.querySelector('.movie') || empty.querySelector('a')).focus();
+                } else {
+                    button.setAttribute('aria-pressed', String(result.saved));
+                    button.querySelector('span').textContent = result.saved ? 'Saved' : 'Watchlist';
+                    form.elements.namedItem('_method').value = result.saved ? 'DELETE' : 'PUT';
+                }
+            } catch {
+                watchStatus.textContent = 'Could not update your watchlist. Please try again.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+    });
+}

@@ -318,3 +318,38 @@
 .provider-group li { font-size: 14px; color: #ececf1; border: 1px solid #ffffff20; padding: 7px 12px 7px 8px; border-radius: 10px; background: #16161b; }
 .provider-group img { border-radius: 6px; flex-shrink: 0; }
 .availability .quantity { font-size: 14px; margin-top: 20px; }
+
+.watch-link { margin-right: 18px; padding-block: 8px; }
+.watch-link[aria-current], .watch-link:hover { color: #ff5369; }
+.watch-link[aria-current] svg, .watch-toggle[aria-pressed=true] svg { fill: currentColor; }
+.watch-toggle[aria-pressed=true] { background: #481323; border-color: #da3553; }
+.watch-toggle:disabled { opacity: .6; cursor: progress; }
+.watch-status { color: #dedce0; margin-top: 12px; font-size: 14px; }
+.watch-status:empty { margin: 0; }
+.details .actions { flex-wrap: wrap; }
+.details .all-titles { background: transparent; border: 0; padding-inline: 4px; text-decoration: underline; text-underline-offset: 5px; }
+.details .actions .action { white-space: nowrap; flex: none; }
+.library .eyebrow { margin-bottom: 10px; }
+.library .quantity { margin-top: 4px; }
+.library .empty svg { margin: 0 auto 22px; width: 42px; height: 42px; color: #ff5369; }
+.saved-title { display: flex; flex-direction: column; gap: 14px; }
+.saved-title .watch-form { margin-top: auto; }
+.saved-title .watch-toggle { width: 100%; min-height: 38px; padding: 7px; font-size: 14px; color: #dad9e0; background: transparent; border-color: #ffffff30; }
+.saved-title .watch-toggle:hover { background: #481323; }
+.saved-title .watch-toggle svg { width: 16px; height: 16px; }
+@media (max-width: 1220px) {
+    .mast:has(.watch-link) .shuffle span { display: none; }
+}
+@media (max-width: 930px) {
+    .mast:has(.watch-link) .shuffle { display: none; }
+}
+@media (max-width: 540px) {
+    .watch-link { margin-right: 11px; }
+    .details .actions { gap: 10px; }
+    .details .actions .action { padding-inline: 10px; }
+    .details .all-titles { display: none; }
+}
+@media (max-width: 370px) {
+    .mast:has(.watch-link) .compact-search { display: none; }
+    .details .actions .action { font-size: 13px; padding-inline: 6px; }
+}

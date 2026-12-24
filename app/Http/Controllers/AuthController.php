@@ -36,7 +36,7 @@ class AuthController extends Controller
         Auth::login(User::create($data));
         $request->session()->regenerate();
 
-        return to_route('account');
+        return redirect()->intended(route('account'));
     }
 
     public function login(Request $request): RedirectResponse

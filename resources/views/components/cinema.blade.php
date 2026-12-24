@@ -34,6 +34,8 @@
         @endunless
         <div class="user-actions">
             @auth
+                <a class="watch-link" href="{{ route('watchlist.index') }}" aria-label="My watchlist" title="My watchlist"
+                    @if(request()->routeIs('watchlist.index')) aria-current="page" @endif><x-icon name="bookmark" /></a>
                 <a class="sign-link" href="{{ route('account') }}">My account</a>
             @else
                 <a class="sign-link" href="{{ route('login') }}">Sign in</a>
