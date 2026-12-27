@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\MemberController;
@@ -47,6 +48,9 @@ Route::middleware('auth')->group(function (): void {
             Route::delete('/', 'destroy')->name('watchlist.destroy');
         });
     Route::view('/account', 'account')->name('account');
+    Route::get('/account/photo', [AvatarController::class, 'show'])->name('avatar.show');
+    Route::post('/account/photo', [AvatarController::class, 'store'])->middleware('throttle:15,1')->name('avatar.store');
+    Route::delete('/account/photo', [AvatarController::class, 'destroy'])->name('avatar.destroy');
     Route::view('/account/edit', 'profile')->name('profile.edit');
     Route::patch('/account', [ProfileController::class, 'update'])->middleware('throttle:10,1')->name('profile.update');
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function (): void {

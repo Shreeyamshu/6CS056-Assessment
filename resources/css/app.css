@@ -98,3 +98,22 @@
     .intro { margin: 8px 0 22px; }
     .field + .field { margin-top: 14px; }
 }
+
+.profile-photo {
+    width: 76px; height: 76px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    background: #38101c; color: #ff8797; font-weight: 650; font-size: 30px;
+}
+span.profile-photo { display: grid; place-items: center; }
+.photo-editor { margin-bottom: 22px; border-bottom: 1px solid #ffffff26; padding-bottom: 20px; }
+.photo-summary { display: flex; align-items: center; gap: 18px; }
+.photo-summary h2 { font-size: 18px; font-weight: 650; }
+.photo-summary p, .photo-editor [role=status] { color: #c4c1c7; font-size: 14px; }
+.photo-remove { color: #ff7183; font-size: 14px; margin-top: 3px; }
+#avatar { width: 100%; margin: 15px 0 4px; font-size: 14px; }
+.photo-button, #avatar::file-selector-button {
+    border-radius: 7px; font-size: 14px; font-weight: 600; padding: 10px 14px;
+    cursor: pointer; border: 1px solid #ffffff40; background: #202024; color: white;
+}
+#avatar::file-selector-button { margin-right: 12px; }
+.photo-button { margin: 10px 6px 8px 0; }
+.photo-button:hover, #avatar::file-selector-button:hover { background: #36363b; }

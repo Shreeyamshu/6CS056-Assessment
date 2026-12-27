@@ -1,4 +1,7 @@
 <x-layout title="My account">
+    @if(auth()->user()->avatar_path)
+        <img class="profile-photo mb-4" src="{{ route('avatar.show') }}" alt="Your profile photo">
+    @endif
     <h1 id="heading">My account</h1>
     <p class="intro">Signed in as {{ auth()->user()->name }}</p>
     @if(session('profile_status'))
