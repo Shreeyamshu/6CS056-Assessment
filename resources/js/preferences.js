@@ -1,5 +1,6 @@
 const member = document.body.dataset.member;
-const prefix = 'cinematch:' + member + ':';
+const basePath = document.body.dataset.base || '';
+const prefix = 'cinematch:' + (basePath ? basePath + ':' : '') + member + ':';
 const preferences = document.querySelector('#preferences');
 const feedback = preferences?.querySelector('[role=status]');
 
@@ -75,7 +76,7 @@ function rememberSearch(value) {
 
 const title = document.querySelector('.feature.details h1');
 if (member && title) {
-    const item = { name: title.textContent.trim(), path: location.pathname };
+    const item = { name: title.textContent.trim(), path: location.pathname.slice(basePath.length) };
     const older = recent('titles').filter(entry => entry?.path !== item.path);
     store('titles', [item, ...older].slice(0, 5));
 }
@@ -107,7 +108,7 @@ if (preferences) {
         for (const item of recent('titles')) {
             if (typeof item?.name !== 'string' || typeof item.path !== 'string') continue;
             if (!/^\/(movies|tv-series|anime)\/[a-z0-9_-]+$/i.test(item.path)) continue;
-            addLink(titles, item.name, item.path);
+            addLink(titles, item.name, basePath + item.path);
         }
         searches.parentElement.hidden = !searches.childElementCount;
         titles.parentElement.hidden = !titles.childElementCount;
