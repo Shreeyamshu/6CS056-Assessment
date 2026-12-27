@@ -462,3 +462,21 @@
     .member-access { max-width: 100%; }
     .member-search input[type=search] { flex-basis: 100%; }
 }
+
+.cinema.midnight { --paper: #091329; --red: #789bff; }
+.midnight .entry { background: #091329; }
+.midnight .panel a, .midnight .row-heading a { color: #adc7ff; }
+.midnight .primary, .midnight .action:not(.secondary), .midnight .sign-link, .midnight .photo-save { background: #3656c9; }
+.midnight .action:not(.secondary):hover, .midnight .primary:hover, .midnight .sign-link:hover { background: #4165db; }
+.midnight .genre-options label:has(:checked) { background: #162f68; border-color: #789bff; }
+#preferences { margin-top: 14px; }
+#preferences summary { width: fit-content; cursor: pointer; font-weight: 600; }
+#preferences > p { color: #bdbdc7; margin: 12px 0; }
+#preferences select { margin: 0 0 14px 10px; border-radius: 7px; padding: 8px; background: #20212b; }
+#preferences input { accent-color: var(--red); }
+.personal-links:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.personal-links a, .personal-links button {
+    border: 1px solid #ffffff42; border-radius: 24px; padding: 7px 14px; font-size: 14px;
+    overflow-wrap: anywhere; max-width: 100%;
+}
+.personal-links a:hover, .personal-links button:hover { border-color: var(--red); }

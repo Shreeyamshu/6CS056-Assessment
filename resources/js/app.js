@@ -1,3 +1,4 @@
+import './preferences.js';
 import './discovery.js';
 import './photo.js';
 

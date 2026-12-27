@@ -20,7 +20,8 @@
     @can('access-admin')
         <a href="{{ route('admin') }}">Administration →</a>
     @endcan
-    <form method="post" action="{{ route('logout') }}">
+    <p class="mb-3"><a href="{{ route('discover') }}#preferences">Discovery preferences →</a></p>
+    <form data-logout method="post" action="{{ route('logout') }}">
         @csrf
         <button type="submit" class="primary">Sign out</button>
     </form>

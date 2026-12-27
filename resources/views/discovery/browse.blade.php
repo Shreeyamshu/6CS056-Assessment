@@ -1,6 +1,28 @@
 <x-cinema title="Discover">
     <section class="page-width browse">
         <h1>Discover</h1>
+        @auth
+            <details id="preferences" hidden>
+                <summary>Discovery preferences</summary>
+                <p class="quantity">Saved in this browser until you sign out.</p>
+                <label>Theme
+                    <select data-theme>
+                        <option value="cinema">Cinema red</option>
+                        <option value="midnight">Midnight blue</option>
+                    </select>
+                </label>
+                <fieldset>
+                    <legend>Favourite genres</legend>
+                    <div class="genre-options">
+                        @foreach($genres as $genre)
+                            <label><input type="checkbox" value="{{ $genre }}"> {{ $genre }}</label>
+                        @endforeach
+                    </div>
+                </fieldset>
+                <p role="status"></p>
+            </details>
+            <nav class="personal-links" data-favourites aria-label="Favourite genres" hidden></nav>
+        @endauth
         <form id="filters" action="{{ route('discover') }}" role="search">
             <label class="searchbox"><x-icon name="search" />
                 <input type="search" id="query" name="q" aria-label="Title or director" placeholder="Search by title or director" maxlength="100" value="{{ $selected['q'] ?? '' }}">
