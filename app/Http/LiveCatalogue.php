@@ -56,7 +56,7 @@ class LiveCatalogue
                 ? $this->fetch($source, "trending/{$type}/week", ['page' => $page])
                 : $this->fetch($source, "search/{$type}", ['query' => $search, 'include_adult' => 'false', 'page' => $page]);
             $items = $response['results'] ?? null;
-            $more = $page < min(500, $response['total_pages'] ?? 0);
+            $more = is_int($response['total_pages'] ?? null) && $page < min(500, $response['total_pages']);
         } elseif ($search !== '' && $page === 1) {
             $source = 'Cinemeta';
             $kind = $type === 'movie' ? 'movie' : 'series';
@@ -73,7 +73,7 @@ class LiveCatalogue
 
         $titles = [];
         foreach ($items as $item) {
-            if (! is_array($item) || ! isset($item['id']) || ! empty($item['adult'])) {
+            if (! is_array($item) || ! is_scalar($item['id'] ?? null) || ! empty($item['adult'])) {
                 continue;
             }
             $id = (string) $item['id'];
@@ -81,7 +81,7 @@ class LiveCatalogue
                 continue;
             }
             $title = $this->normalise($source, $section, $item);
-            if (filled($title['title'])) {
+            if ($title !== null) {
                 $titles[strtolower($source).'-'.$id] = $title;
             }
         }
@@ -125,7 +125,7 @@ class LiveCatalogue
             $item = $this->fetch($source, "{$type}/{$id}", ['append_to_response' => 'videos,credits,watch/providers']);
         }
 
-        if (! is_array($item) || (string) ($item['id'] ?? '') !== $id) {
+        if (! is_array($item) || ! is_scalar($item['id'] ?? null) || (string) $item['id'] !== $id) {
             return null;
         }
         abort_if(! empty($item['adult']), 404);
@@ -149,7 +149,7 @@ class LiveCatalogue
             $anime = $this->fetch('AniList', '', [
                 'query' => self::ANIME_DETAILS, 'variables' => ['id' => $film['anilist_id']],
             ], optional: true);
-            $film['episodes'] = $anime['data']['Media']['episodes'] ?? null;
+            $film['episodes'] = $this->positiveNumber($anime['data']['Media']['episodes'] ?? null);
             $film['movie'] = $movie;
         }
 
@@ -159,11 +159,16 @@ class LiveCatalogue
                 'query' => $film['title'], 'include_adult' => 'false',
                 $movie ? 'year' : 'first_air_date_year' => $film['year'],
             ], optional: true);
-            $matches = collect($response['results'] ?? [])->filter(function (array $item) use ($film): bool {
+            $matches = collect($response['results'] ?? [])->filter(function (mixed $item) use ($film): bool {
+                if (! is_array($item) || ! is_array($item['genre_ids'] ?? null)) {
+                    return false;
+                }
+
                 $title = $item['title'] ?? $item['name'] ?? '';
                 $date = $item['release_date'] ?? $item['first_air_date'] ?? '';
 
-                return empty($item['adult']) && in_array(16, $item['genre_ids'] ?? [], true)
+                return empty($item['adult']) && is_string($title) && is_string($date)
+                    && in_array(16, $item['genre_ids'], true)
                     && mb_strtolower($title) === mb_strtolower($film['title'])
                     && substr($date, 0, 4) === (string) $film['year'];
             });
@@ -175,9 +180,9 @@ class LiveCatalogue
         if (is_int($id) && $id > 0) {
             $details = $this->fetch('TMDB', $type.'/'.$id, ['append_to_response' => 'videos,credits,watch/providers'], optional: true);
             if (($details['id'] ?? null) === $id && empty($details['adult'])) {
-                $film['providers'] = $details['watch/providers']['results'] ?? [];
+                $film['providers'] = $this->providers($details);
                 if ($film['section'] === 'tv-series') {
-                    $film['episodes'] = $details['number_of_episodes'] ?? null;
+                    $film['episodes'] = $this->positiveNumber($details['number_of_episodes'] ?? null);
                     $film['movie'] = false;
                 }
             }
@@ -226,11 +231,50 @@ class LiveCatalogue
         });
     }
 
+    private function positiveNumber(mixed $value): ?int
+    {
+        return filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     * @return array<string, array<string, mixed>>
+     */
+    private function providers(array $item): array
+    {
+        $regions = [];
+        foreach (config('cinema.regions') as $code => $name) {
+            $availability = $item['watch/providers']['results'][$code] ?? null;
+            if (! is_array($availability)) {
+                continue;
+            }
+            if (is_string($availability['link'] ?? null) && str_starts_with($availability['link'], 'https://www.themoviedb.org/')) {
+                $regions[$code]['link'] = $availability['link'];
+            }
+            foreach (['flatrate', 'free', 'ads', 'rent', 'buy'] as $group) {
+                if (! is_array($availability[$group] ?? null)) {
+                    continue;
+                }
+                foreach ($availability[$group] as $provider) {
+                    $providerName = $provider['provider_name'] ?? null;
+                    if (is_string($providerName) && filled($providerName)) {
+                        $regions[$code][$group][] = [
+                            'provider_name' => $providerName,
+                            'logo_path' => is_string($provider['logo_path'] ?? null) ? $provider['logo_path'] : null,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return $regions;
+    }
+
     /**
      * @param  array<string,mixed>  $item
-     * @return array{section:string, title:string, year:string, genres:list<string>, poster:?string, backdrop:?string, minutes:?int, summary:string, trailer:?string, director:?string, movie:bool, episodes:?int, providers:array, source:string}
+     * @return array{section:string, title:string, year:string, genres:list<string>, poster:?string, backdrop:?string, minutes:?int, summary:string, trailer:?string, director:?string, movie:bool, episodes:?int, providers:array, source:string}|null
      */
-    private function normalise(string $source, string $section, array $item): array
+    private function normalise(string $source, string $section, array $item): ?array
     {
         $movie = $section === 'movies';
         $director = null;
@@ -259,24 +303,33 @@ class LiveCatalogue
         } else {
             $title = $item['title'] ?? $item['name'] ?? '';
             $date = $item['release_date'] ?? $item['first_air_date'] ?? '';
-            $genres = array_column($item['genres'] ?? [], 'name');
-            $poster = empty($item['poster_path']) ? null : 'https://image.tmdb.org/t/p/w500'.$item['poster_path'];
-            $backdrop = empty($item['backdrop_path']) ? null : 'https://image.tmdb.org/t/p/w1280'.$item['backdrop_path'];
+            $genres = is_array($item['genres'] ?? null) ? array_column($item['genres'], 'name') : [];
+            $poster = ! is_string($item['poster_path'] ?? null) || blank($item['poster_path']) ? null : 'https://image.tmdb.org/t/p/w500'.$item['poster_path'];
+            $backdrop = ! is_string($item['backdrop_path'] ?? null) || blank($item['backdrop_path']) ? null : 'https://image.tmdb.org/t/p/w1280'.$item['backdrop_path'];
             $minutes = $movie ? ($item['runtime'] ?? null) : ($item['episode_run_time'][0] ?? $item['last_episode_to_air']['runtime'] ?? null);
             $episodes = $item['number_of_episodes'] ?? null;
             $trailer = collect($item['videos']['results'] ?? [])
                 ->where('site', 'YouTube')->where('type', 'Trailer')->sortByDesc('official')->first()['key'] ?? null;
             $director = collect($item['credits']['crew'] ?? [])->firstWhere('job', 'Director')['name'] ?? null;
-            $providers = $item['watch/providers']['results'] ?? [];
+            $providers = $this->providers($item);
         }
+
+        if (! is_string($title) || blank($title)) {
+            return null;
+        }
+
+        $summary = $item['description'] ?? $item['overview'] ?? '';
+        $genres = is_array($genres) ? array_values(array_filter($genres, 'is_string')) : [];
 
         return [
             'section' => $section, 'source' => $source, 'movie' => $movie,
-            'title' => $title, 'year' => substr((string) $date, 0, 4), 'genres' => $genres,
-            'poster' => $poster, 'backdrop' => $backdrop,
-            'minutes' => $minutes ?: null, 'episodes' => $episodes, 'director' => $director,
-            'summary' => trim(html_entity_decode(strip_tags($item['description'] ?? $item['overview'] ?? ''))),
-            'trailer' => preg_match('/^[a-zA-Z0-9_-]{11}$/', $trailer ?? '') ? $trailer : null,
+            'title' => $title, 'year' => is_scalar($date) ? substr((string) $date, 0, 4) : '', 'genres' => $genres,
+            'poster' => is_string($poster) && str_starts_with($poster, 'https://') ? $poster : null,
+            'backdrop' => is_string($backdrop) && str_starts_with($backdrop, 'https://') ? $backdrop : null,
+            'minutes' => $this->positiveNumber($minutes), 'episodes' => $this->positiveNumber($episodes),
+            'director' => is_string($director) ? $director : null,
+            'summary' => is_string($summary) ? trim(html_entity_decode(strip_tags($summary))) : '',
+            'trailer' => is_string($trailer) && preg_match('/^[a-zA-Z0-9_-]{11}$/', $trailer) ? $trailer : null,
             'providers' => $providers,
         ];
     }
