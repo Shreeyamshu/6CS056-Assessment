@@ -1,10 +1,10 @@
-@props(['name', 'label', 'type' => 'text', 'placeholder', 'autocomplete'])
+@props(['name', 'label', 'type' => 'text', 'placeholder', 'autocomplete', 'value' => null, 'required' => true])
 <div class="field">
     <label for="{{ $name }}">{{ $label }}</label>
     <div class="control">
         <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" autocomplete="{{ $autocomplete }}"
-            placeholder="{{ $placeholder }}" required {{ $attributes }}
-            @if ($type !== 'password') value="{{ old($name) }}" @endif
+            placeholder="{{ $placeholder }}" @required($required) {{ $attributes }}
+            @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
             @error($name) aria-invalid="true" aria-describedby="{{ $name }}-error" @enderror>
         @if ($type === 'password')
             <button type="button" class="reveal" aria-controls="{{ $name }}" aria-label="Show {{ strtolower($label) }}" hidden>

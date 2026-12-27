@@ -6,6 +6,7 @@ use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MoodController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewModerationController;
 use App\Http\Controllers\SpotlightController;
@@ -46,6 +47,8 @@ Route::middleware('auth')->group(function (): void {
             Route::delete('/', 'destroy')->name('watchlist.destroy');
         });
     Route::view('/account', 'account')->name('account');
+    Route::view('/account/edit', 'profile')->name('profile.edit');
+    Route::patch('/account', [ProfileController::class, 'update'])->middleware('throttle:10,1')->name('profile.update');
     Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function (): void {
         Route::get('/members', [MemberController::class, 'index'])->name('members.index');
         Route::patch('/members/{user}', [MemberController::class, 'update'])->name('members.update');
