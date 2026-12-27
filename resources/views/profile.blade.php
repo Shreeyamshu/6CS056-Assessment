@@ -24,9 +24,14 @@
             @csrf
             <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" aria-label="Choose photo" required>
             @error('avatar')<p class="error" role="alert">{{ $message }}</p>@enderror
-            <button class="photo-button" type="submit">Save photo</button>
+            <video class="photo-frame" muted playsinline hidden></video>
+            <img class="photo-frame" data-preview alt="New profile photo preview" hidden>
+            <button class="photo-button" type="button" data-camera hidden>Use camera</button>
+            <button class="photo-button" type="button" data-capture hidden>Take photo</button>
+            <button class="photo-button" type="button" data-cancel hidden>Cancel camera</button>
+            <button class="photo-button photo-save" type="submit">Save photo</button>
+            <p role="status">{{ session('photo_status') }}</p>
         </form>
-        @if(session('photo_status'))<p role="status">{{ session('photo_status') }}</p>@endif
     </section>
     <form method="post" action="{{ route('profile.update') }}">
         @csrf

@@ -1,4 +1,5 @@
 import './discovery.js';
+import './photo.js';
 
 document.querySelectorAll('.reveal').forEach((button) => {
     const input = document.getElementById(button.getAttribute('aria-controls'));
