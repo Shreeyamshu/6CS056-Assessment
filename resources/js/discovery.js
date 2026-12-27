@@ -139,9 +139,14 @@ if (filters) {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 signal: request.signal,
             });
+            if (response.status === 422) {
+                status.textContent = 'These filters are no longer available. Select Reset to start again.';
+                return;
+            }
             if (!response.ok) throw new Error('Unable to search');
             const html = await response.text();
             if (request.signal.aborted) return;
+            catalogueRequest.abort();
             results.innerHTML = html;
             catalogueRequest = new AbortController();
             loadCatalogues(results, catalogueRequest.signal);
@@ -158,7 +163,6 @@ if (filters) {
     function schedule(delay) {
         clearTimeout(timer);
         currentRequest?.abort();
-        catalogueRequest.abort();
         timer = setTimeout(refreshResults, delay);
     }
 
