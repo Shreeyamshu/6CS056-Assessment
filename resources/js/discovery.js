@@ -146,6 +146,7 @@ if (filters) {
             catalogueRequest = new AbortController();
             loadCatalogues(results, catalogueRequest.signal);
             history.replaceState(null, '', url);
+            filters.dispatchEvent(new Event('results-updated'));
             status.textContent = '';
         } catch (error) {
             if (!request.signal.aborted) status.textContent = 'Could not update the results. Select Search to retry.';

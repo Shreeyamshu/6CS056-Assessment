@@ -59,3 +59,92 @@ if (preferences) {
     }
     renderGenres();
 }
+
+function recent(key) {
+    const items = store(key);
+    return Array.isArray(items) ? items.slice(0, 5) : [];
+}
+
+function rememberSearch(value) {
+    const term = value.trim();
+    if (term.length < 2) return;
+    const older = recent('searches').filter(item =>
+        typeof item === 'string' && item.toLowerCase() !== term.toLowerCase());
+    store('searches', [term, ...older].slice(0, 5));
+}
+
+const title = document.querySelector('.feature.details h1');
+if (member && title) {
+    const item = { name: title.textContent.trim(), path: location.pathname };
+    const older = recent('titles').filter(entry => entry?.path !== item.path);
+    store('titles', [item, ...older].slice(0, 5));
+}
+
+if (preferences) {
+    const filters = document.getElementById('filters');
+    const historyPanel = document.getElementById('recent');
+    const searches = historyPanel.querySelector('[data-searches]');
+    const titles = historyPanel.querySelector('[data-titles]');
+    const restore = historyPanel.querySelector('[data-restore]');
+    const selects = [...filters.querySelectorAll('select')];
+
+    function addLink(parent, label, url) {
+        const link = document.createElement('a');
+        link.textContent = label;
+        link.href = url;
+        parent.append(link);
+    }
+
+    function renderHistory() {
+        searches.replaceChildren();
+        titles.replaceChildren();
+        for (const term of recent('searches')) {
+            if (typeof term !== 'string' || !term || term.length > 100) continue;
+            const url = new URL(filters.action);
+            url.searchParams.set('q', term);
+            addLink(searches, term, url);
+        }
+        for (const item of recent('titles')) {
+            if (typeof item?.name !== 'string' || typeof item.path !== 'string') continue;
+            if (!/^\/(movies|tv-series|anime)\/[a-z0-9_-]+$/i.test(item.path)) continue;
+            addLink(titles, item.name, item.path);
+        }
+        searches.parentElement.hidden = !searches.childElementCount;
+        titles.parentElement.hidden = !titles.childElementCount;
+        const previous = store('filters', undefined, true);
+        const url = new URL(filters.action);
+        for (const select of selects) {
+            const value = previous?.[select.name];
+            if (value && [...select.options].some(option => option.value === value)) {
+                url.searchParams.set(select.name, value);
+            }
+        }
+        restore.hidden = !url.search || url.href === location.href;
+        restore.href = url;
+        historyPanel.hidden = !titles.childElementCount && !searches.childElementCount && restore.hidden;
+    }
+
+    function rememberFilters() {
+        const active = selects.filter(select => select.value);
+        if (active.length) {
+            store('filters', Object.fromEntries(active.map(select => [select.name, select.value])), true);
+        }
+        renderHistory();
+    }
+
+    rememberSearch(filters.elements.q.value);
+    rememberFilters();
+    filters.addEventListener('submit', () => {
+        rememberSearch(filters.elements.q.value);
+        renderHistory();
+    });
+    filters.addEventListener('results-updated', rememberFilters);
+    filters.querySelector('a').addEventListener('click', () => store('filters', null, true));
+    historyPanel.querySelector('button').addEventListener('click', () => {
+        store('searches', null);
+        store('titles', null);
+        store('filters', null, true);
+        renderHistory();
+        filters.elements.q.focus();
+    });
+}

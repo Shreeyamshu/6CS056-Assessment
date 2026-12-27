@@ -469,8 +469,10 @@
 .midnight .primary, .midnight .action:not(.secondary), .midnight .sign-link, .midnight .photo-save { background: #3656c9; }
 .midnight .action:not(.secondary):hover, .midnight .primary:hover, .midnight .sign-link:hover { background: #4165db; }
 .midnight .genre-options label:has(:checked) { background: #162f68; border-color: #789bff; }
-#preferences { margin-top: 14px; }
-#preferences summary { width: fit-content; cursor: pointer; font-weight: 600; }
+#preferences, #recent { margin-top: 14px; }
+#recent h2 { margin-top: 16px; color: #c2c2cd; }
+#recent .personal-links { margin-top: 8px; }
+#preferences summary, #recent summary { width: fit-content; cursor: pointer; font-weight: 600; }
 #preferences > p { color: #bdbdc7; margin: 12px 0; }
 #preferences select { margin: 0 0 14px 10px; border-radius: 7px; padding: 8px; background: #20212b; }
 #preferences input { accent-color: var(--red); }

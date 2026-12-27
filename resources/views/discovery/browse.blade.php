@@ -21,6 +21,21 @@
                 </fieldset>
                 <p role="status"></p>
             </details>
+            <details id="recent" hidden>
+                <summary>Recent activity</summary>
+                <div hidden>
+                    <h2>Searches</h2>
+                    <nav class="personal-links" data-searches aria-label="Recent searches"></nav>
+                </div>
+                <div hidden>
+                    <h2>Recently viewed</h2>
+                    <nav class="personal-links" data-titles aria-label="Recently viewed"></nav>
+                </div>
+                <div class="personal-links">
+                    <a data-restore hidden>Restore filters from this tab</a>
+                    <button type="button">Clear history</button>
+                </div>
+            </details>
             <nav class="personal-links" data-favourites aria-label="Favourite genres" hidden></nav>
         @endauth
         <form id="filters" action="{{ route('discover') }}" role="search">
