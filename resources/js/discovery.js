@@ -94,6 +94,7 @@ async function loadCatalogue(panel, page = 1, signal) {
         if (signal?.aborted) return;
         const retry = document.createElement('button');
         retry.dataset.page = page;
+        retry.dataset.retry = '';
         retry.textContent = 'Try again';
         panel.replaceChildren('Unable to load live titles. ', retry);
     } finally {
@@ -103,7 +104,16 @@ async function loadCatalogue(panel, page = 1, signal) {
 }
 
 function loadCatalogues(root, signal) {
-    root.querySelectorAll('[data-live]').forEach(panel => loadCatalogue(panel, 1, signal));
+    const panels = root.querySelectorAll('[data-live]');
+    return Promise.all(Array.from(panels, panel => loadCatalogue(panel, 1, signal)));
+}
+
+function announceResults(results) {
+    const status = document.getElementById('filter-status');
+    const count = results.querySelectorAll('.movie:not([hidden])').length;
+    const incomplete = results.querySelector('[data-live] [data-retry]');
+    const summary = count === 1 ? '1 title shown.' : count + ' titles shown.';
+    status.textContent = incomplete ? summary + ' Some live results are unavailable.' : summary;
 }
 
 let catalogueRequest = new AbortController();
@@ -115,6 +125,8 @@ document.addEventListener('click', async event => {
     if (!panel || panel.hasAttribute('aria-busy')) return;
     await loadCatalogue(panel, button.dataset.page, catalogueRequest.signal);
     if (panel.isConnected) {
+        const results = panel.closest('#results');
+        if (results && !results.hasAttribute('aria-busy')) announceResults(results);
         panel.scrollIntoView({ block: 'start' });
         panel.querySelector('a, button')?.focus({ preventScroll: true });
     }
@@ -151,10 +163,13 @@ if (filters) {
             catalogueRequest.abort();
             results.innerHTML = html;
             catalogueRequest = new AbortController();
-            loadCatalogues(results, catalogueRequest.signal);
+            const loaded = loadCatalogues(results, catalogueRequest.signal);
             history.replaceState(null, '', url);
             filters.dispatchEvent(new Event('results-updated'));
-            status.textContent = '';
+            await loaded;
+            if (request.signal.aborted) return;
+
+            announceResults(results);
         } catch (error) {
             if (!request.signal.aborted) status.textContent = 'Could not update the results. Select Search to retry.';
         } finally {

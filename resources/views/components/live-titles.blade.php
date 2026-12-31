@@ -5,7 +5,7 @@
     @endif
 </div>
 @if(! $results)
-    <p class="quantity">Live results are temporarily unavailable. <button data-page="{{ $page }}">Try again</button></p>
+    <p class="quantity">Live results are temporarily unavailable. <button data-retry data-page="{{ $page }}">Try again</button></p>
 @elseif(! $results['titles'])
     <p class="quantity">No matching titles found.</p>
 @else
