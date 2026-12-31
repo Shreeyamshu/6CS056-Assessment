@@ -49,4 +49,32 @@ class ReviewModerationTest extends TestCase
         $this->patch($url, ['hidden' => false])->assertSessionHas('review_status');
         $this->get($page)->assertSee('6.0/10 · 2 ratings')->assertSee('Changed by author');
     }
+
+    public function test_two_members_keep_ownership_and_public_scores_follow_moderation(): void
+    {
+        [$author, $reader] = User::factory()->count(2)->create();
+        $admin = User::factory()->admin()->create();
+        $title = route('movies.show', 'tt1877830');
+        $store = route('reviews.store', ['movies', 'tt1877830']);
+        $text = 'The opening scene stayed with me.';
+
+        $this->actingAs($author)->post($store, ['rating' => 9, 'body' => $text])->assertSessionHas('review_status');
+        $this->actingAs($reader)->post($store, ['rating' => 5])->assertSessionHas('review_status');
+        $review = $author->reviews()->sole();
+        $this->patch(route('reviews.update', $review), ['rating' => 1, 'body' => 'Replaced'])->assertForbidden();
+        $this->delete(route('reviews.destroy', $review))->assertForbidden();
+        $this->get($title)->assertOk()->assertSee('7.0/10 · 2 ratings')->assertSee($text);
+
+        $moderate = route('admin.reviews.update', $review);
+        $this->actingAs($admin)->patch($moderate, ['hidden' => true])->assertSessionHas('review_status');
+        $this->actingAs($reader)->get($title)->assertOk()->assertSee('5.0/10 · 1 rating')
+            ->assertDontSee($text)->assertSee('No written reviews yet.');
+        $this->actingAs($author)->get($title)->assertOk()->assertSee('Hidden by a moderator')->assertSee($text);
+
+        $this->actingAs($admin)->patch($moderate, ['hidden' => false])->assertSessionHas('review_status');
+        $this->actingAs($reader)->get($title)->assertOk()->assertSee('7.0/10 · 2 ratings')->assertSee($text);
+        $this->assertDatabaseHas('reviews', [
+            'id' => $review->id, 'user_id' => $author->id, 'rating' => 9, 'body' => $text, 'hidden_at' => null,
+        ]);
+    }
 }
