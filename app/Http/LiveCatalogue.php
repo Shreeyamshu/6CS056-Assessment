@@ -110,11 +110,11 @@ class LiveCatalogue
         $movie = $section === 'movies';
 
         if ($source === 'AniList') {
-            $response = $this->fetch($source, '', ['query' => self::ANIME_DETAILS, 'variables' => ['id' => (int) $id]]);
+            $response = $this->requestProvider($source, '', ['query' => self::ANIME_DETAILS, 'variables' => ['id' => (int) $id]]);
             $item = $response['data']['Media'] ?? null;
         } elseif ($source === 'Cinemeta') {
             $kind = $movie ? 'movie' : 'series';
-            $response = $this->fetch($source, "meta/{$kind}/{$id}.json");
+            $response = $this->requestProvider($source, "meta/{$kind}/{$id}.json");
             $item = $response['meta'] ?? null;
             abort_if(isset($item['type']) && $item['type'] !== $kind, 404);
         } else {
@@ -122,7 +122,7 @@ class LiveCatalogue
                 return null;
             }
             $type = $movie ? 'movie' : 'tv';
-            $item = $this->fetch($source, "{$type}/{$id}", ['append_to_response' => 'videos,credits,watch/providers']);
+            $item = $this->requestProvider($source, "{$type}/{$id}", ['append_to_response' => 'videos,credits,watch/providers']);
         }
 
         if (! is_array($item) || ! is_scalar($item['id'] ?? null) || (string) $item['id'] !== $id) {
@@ -197,12 +197,27 @@ class LiveCatalogue
      */
     private function fetch(string $source, string $path, array $parameters = [], bool $optional = false): ?array
     {
+        try {
+            return $this->requestProvider($source, $path, $parameters, $optional);
+        } catch (ProviderUnavailable) {
+            return null;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $parameters
+     * @return array<string, mixed>|null
+     *
+     * @throws ProviderUnavailable
+     */
+    private function requestProvider(string $source, string $path, array $parameters = [], bool $optional = false): ?array
+    {
         $key = 'live:'.$source.':'.hash('sha256', $path.json_encode($parameters));
         $cooldown = 'live:cooldown:'.$source;
 
         return Cache::remember($key, 600, function () use ($source, $path, $parameters, $cooldown, $optional): ?array {
             if (Cache::has($cooldown)) {
-                return null;
+                throw new ProviderUnavailable;
             }
             $http = Http::acceptJson()->withoutRedirecting()->connectTimeout(3)->timeout(7);
             try {
@@ -211,12 +226,15 @@ class LiveCatalogue
                     'TMDB' => $http->withToken(config('services.tmdb.token'))->get('https://api.themoviedb.org/3/'.$path, $parameters),
                     'Cinemeta' => $http->get('https://v3-cinemeta.strem.io/'.$path),
                 };
-            } catch (ConnectionException) {
-                return null;
+            } catch (ConnectionException $error) {
+                throw new ProviderUnavailable(previous: $error);
             }
 
             if ($response->status() === 429) {
                 Cache::put($cooldown, true, min(3600, max(60, (int) $response->header('Retry-After'))));
+            }
+            if ($response->serverError() || in_array($response->status(), [408, 429], true)) {
+                throw new ProviderUnavailable;
             }
             if (! $optional && $response->status() === 404 && ! str_starts_with($path, 'catalog/')) {
                 abort(404);

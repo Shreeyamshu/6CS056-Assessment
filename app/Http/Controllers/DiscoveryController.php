@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Catalogue;
 use App\Http\LiveCatalogue;
+use App\Http\ProviderUnavailable;
 use App\Models\Genre;
 use App\Models\Mood;
 use App\Models\Movie;
@@ -108,7 +109,16 @@ class DiscoveryController extends Controller
         }
 
         $films = $this->catalogue->handpicked($section);
-        $film = $this->catalogue->find($section, $id);
+        try {
+            $film = $this->catalogue->findForDisplay($section, $id);
+        } catch (ProviderUnavailable) {
+            $movie = $request->user()?->watchlist()
+                ->where('section', $section)->where('catalogue_id', $id)->first();
+            if ($movie) {
+                return view('discovery.saved', compact('movie'));
+            }
+            $film = null;
+        }
         if (! $film) {
             return redirect()->route($section)->with('catalogue_error', 'This title is temporarily unavailable. Please try again later.');
         }

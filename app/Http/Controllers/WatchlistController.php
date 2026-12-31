@@ -58,6 +58,10 @@ class WatchlistController extends Controller
             $watchlist->detach($movie->id);
         }
 
+        if (! $request->expectsJson() && $request->boolean('return_to_watchlist')) {
+            return to_route('watchlist.index')->with('watchlist_status', 'Removed from your watchlist.');
+        }
+
         return $this->respond($request, false);
     }
 

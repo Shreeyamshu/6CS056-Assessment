@@ -63,6 +63,20 @@ class Catalogue
     /** @return array<string, mixed>|null */
     public function find(string $section, string $id): ?array
     {
+        try {
+            return $this->findForDisplay($section, $id);
+        } catch (ProviderUnavailable) {
+            return null;
+        }
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     *
+     * @throws ProviderUnavailable
+     */
+    public function findForDisplay(string $section, string $id): ?array
+    {
         if (! str_starts_with($id, 'tt')) {
             return $this->liveCatalogue->details($section, $id);
         }
