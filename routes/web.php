@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function (): void {
             Route::put('/', 'store')->middleware('throttle:60,1')->name('watchlist.store');
             Route::delete('/', 'destroy')->name('watchlist.destroy');
         });
+    Route::get('/account/session', [AuthController::class, 'session'])->name('account.session');
     Route::view('/account', 'account')->name('account');
     Route::get('/account/photo', [AvatarController::class, 'show'])->name('avatar.show');
     Route::post('/account/photo', [AvatarController::class, 'store'])->middleware('throttle:15,1')->name('avatar.store');

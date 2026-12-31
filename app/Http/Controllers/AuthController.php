@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -66,6 +67,11 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route('account'));
+    }
+
+    public function session(Request $request): JsonResponse
+    {
+        return response()->json(['member' => $request->user()->getKey()]);
     }
 
     public function logout(Request $request): RedirectResponse

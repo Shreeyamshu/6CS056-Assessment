@@ -11,8 +11,14 @@ class EnsureActiveMember
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user()?->suspended_at) {
-            return $next($request);
+        $member = $request->user();
+        if (! $member?->suspended_at) {
+            $response = $next($request);
+            if ($member) {
+                $response->headers->set('Cache-Control', 'private, no-store');
+            }
+
+            return $response;
         }
 
         Auth::logout();

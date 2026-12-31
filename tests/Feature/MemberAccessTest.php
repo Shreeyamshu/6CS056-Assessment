@@ -40,4 +40,22 @@ class MemberAccessTest extends TestCase
         $this->actingAs($member)->get(route('account'))->assertRedirectToRoute('login')->assertSessionHasErrors('email');
         $this->assertGuest();
     }
+
+    public function test_session_checks_identify_only_the_active_member_and_reject_stale_access(): void
+    {
+        $member = User::factory()->create();
+        $session = route('account.session');
+
+        $this->getJson($session)->assertUnauthorized();
+        $this->actingAs($member)->getJson($session)->assertOk()->assertExactJson(['member' => $member->id])
+            ->assertHeader('Cache-Control', 'no-store, private');
+        $this->get(route('watchlist.index'))->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $this->post(route('logout'))->assertRedirectToRoute('login');
+        $this->getJson($session)->assertUnauthorized();
+
+        $member->suspended_at = now();
+        $member->save();
+        $this->actingAs($member)->getJson($session)->assertForbidden();
+        $this->assertGuest();
+    }
 }
