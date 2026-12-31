@@ -8,7 +8,8 @@
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body @auth data-member="{{ auth()->id() }}" data-base="{{ request()->getBaseUrl() }}" @endauth>
+<body @auth data-member="{{ auth()->id() }}" data-base="{{ request()->getBaseUrl() }}"
+    data-session-url="{{ route('account.session') }}" data-login-url="{{ route('login') }}" @endauth>
     <main class="entry">
         <aside class="poster" aria-label="CineMatch">
             <x-brand />

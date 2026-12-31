@@ -16,13 +16,12 @@ function store(key, value, temporary = false) {
     }
 }
 
-function clearPersonalData() {
+export function clearPersonalData() {
     for (const key of ['theme', 'genres', 'searches', 'titles']) store(key, null);
     store('filters', null, true);
 }
 
 if (member) {
-    document.querySelector('[data-logout]')?.addEventListener('submit', clearPersonalData);
     document.body.classList.toggle('midnight', store('theme') === 'midnight');
 }
 

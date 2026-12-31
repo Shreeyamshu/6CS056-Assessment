@@ -109,6 +109,7 @@ if (form) {
     }
 
     window.addEventListener('pagehide', closeOnLeave);
+    window.addEventListener('session-ended', closeOnLeave);
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) closeOnLeave();
     });

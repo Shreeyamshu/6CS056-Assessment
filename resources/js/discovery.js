@@ -1,3 +1,5 @@
+import { endSession } from './session.js';
+
 const carousel = document.querySelector('.spotlight');
 if (carousel) {
     const slides = carousel.querySelectorAll('.feature');
@@ -198,8 +200,8 @@ if (watchStatus) {
                     headers: { Accept: 'application/json' },
                     body: new FormData(form),
                 });
-                if ([401, 419].includes(response.status)) {
-                    watchStatus.textContent = 'Your session expired. Refresh the page and sign in again.';
+                if ([401, 403, 419].includes(response.status)) {
+                    endSession();
                     return;
                 }
                 if (!response.ok) throw new Error('Watchlist unavailable');

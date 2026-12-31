@@ -120,3 +120,8 @@ span.profile-photo { display: grid; place-items: center; }
 .photo-frame { width: min(100%, 230px); aspect-ratio: 1; object-fit: cover; border-radius: 12px; margin-top: 12px; }
 .photo-save { background: #c30c29; border-color: transparent; }
 .photo-editor button:disabled { cursor: default; background: #201f24; color: #aba8b3; }
+
+.session-ended { min-height: 100svh; padding: 15vh 7vw; color: #fafafa; background: #09090c; }
+.session-ended h1 { font-size: clamp(30px, 5vw, 54px); font-weight: 700; }
+.session-ended p { margin: 12px 0 24px; color: #d5d4da; }
+.session-ended a { color: #ff7888; text-decoration: underline; text-underline-offset: 4px; }
